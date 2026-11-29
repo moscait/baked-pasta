@@ -1,6 +1,6 @@
 # Build with the project's Maven wrapper (same Maven version as CI), on the same Java LTS line
 # as the runtime image.
-FROM eclipse-temurin:21.0.13_9-jdk-noble@sha256:bc12ebd88ffa6dda0092940e179365b05aef8d813b867f9df5a1f168c9a44feb AS build
+FROM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:5f9489c60984e9715afba8e7da353e9d78d2a38c0517662f5cc29fc8094efe1f AS build
 WORKDIR /app
 
 COPY mvnw pom.xml ./
@@ -10,7 +10,7 @@ COPY src src
 RUN ./mvnw -B --no-transfer-progress clean package -DskipTests
 
 # Runtime image
-FROM eclipse-temurin:21.0.13_9-jdk-ubi10-minimal@sha256:e30ec71cd6bac8b72fb27137e39051d4fa74447b64253a1a6a3dff28ec05043c
+FROM eclipse-temurin:21.0.13.1_2-jdk-ubi10-minimal@sha256:b78dcbc3a3ccb800ab0d9fe7897ba20f692e478d94c505bb54745f5b33226a7e
 WORKDIR /app
 
 # Copy the JAR from the build stage
