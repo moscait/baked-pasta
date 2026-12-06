@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
@@ -34,7 +34,7 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<!-- 3.x is the line for Spring Boot 4 -->
-			<version>3.2.0</version>
+			<version>3.2.1</version>
 		</dependency>
 		<!-- Core OpenZiti SDK. The app binds its service with it directly (see ZitiServiceBridge);
 		     the ziti-springboot integration is not used because it targets Spring Boot 3 / Tomcat 10. -->
