@@ -10,7 +10,7 @@ COPY src src
 RUN ./mvnw -B --no-transfer-progress clean package -DskipTests
 
 # Runtime image
-FROM eclipse-temurin:21.0.13_9-jdk-ubi10-minimal@sha256:e30ec71cd6bac8b72fb27137e39051d4fa74447b64253a1a6a3dff28ec05043c
+FROM eclipse-temurin:21.0.13.1_2-jdk-ubi10-minimal@sha256:17a72af1bb18d7f6c3be2bf830cfff74450e527dcfa451eca9dfbf17787208e8
 WORKDIR /app
 
 # Copy the JAR from the build stage
