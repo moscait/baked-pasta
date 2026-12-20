@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
@@ -17,7 +17,7 @@
 
 	<properties>
 		<java.version>21</java.version>
-		<openziti.version>0.36.0</openziti.version>
+		<openziti.version>0.36.1</openziti.version>
 		<!-- The OpenZiti SDK is written in Kotlin and needs the Kotlin and coroutines versions it was
 		     built with. Spring Boot's dependency management would otherwise downgrade them. Keep these
 		     in step with the SDK's own pom when bumping openziti.version. -->
@@ -34,7 +34,7 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<!-- 3.x is the line for Spring Boot 4 -->
-			<version>3.2.0</version>
+			<version>3.3.0</version>
 		</dependency>
 		<!-- Core OpenZiti SDK. The app binds its service with it directly (see ZitiServiceBridge);
 		     the ziti-springboot integration is not used because it targets Spring Boot 3 / Tomcat 10. -->
