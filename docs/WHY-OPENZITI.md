@@ -91,6 +91,7 @@ OpenZiti replaces that central bottleneck with an intelligent, always-on overlay
 </picture>
 
 - **Zero "connect to VPN" popups:** It runs quietly in the background. Users just open their apps normally.
+- **Quicker to set up and change:** Once the overlay is running, adding an app or a user is a policy change — no new inbound firewall rules, site-to-site tunnels, or IP clashes to untangle.
 - **No forced detour:** Traffic to AWS, Azure, Oracle Cloud, your office, or an edge device doesn't have to pass through a central office gateway. Actual speed depends on where you place your OpenZiti routers.
 - **Survives network changes:** Switching from home Wi-Fi to mobile 5G doesn't kick you out of your work.
 
