@@ -16,9 +16,10 @@ The problem? **Anyone on the internet can walk up to those doors 24 hours a day 
 **OpenZiti** flips the model completely:
 
 1. **No open doors on your apps or servers** — Your apps and databases become **"dark"** (invisible to scanners and attackers), because they only make *outbound* connections to a hardened OpenZiti rendezvous point.
-2. **Prove who you are *before* connecting** — Every person and device is verified cryptographically before a single byte reaches your app.
+2. **Prove who you are *before* connecting** — Every person, device, and service is verified cryptographically before a single byte reaches your app.
 3. **Built-in least privilege** — Like a hotel keycard that opens *your* room, never a master key to the whole building — without bolting on extra internal firewall systems.
-4. **Works anywhere, with no VPN headaches** — Always-on, fast, and seamless across home Wi-Fi, coffee shops, offices, and clouds.
+4. **Works anywhere, with no VPN headaches** — Always-on and seamless across home Wi-Fi, coffee shops, offices, and clouds.
+5. **Not just for people** — Remote access is where most teams start, but the same model covers services, automation, and machines.
 
 ---
 
@@ -64,7 +65,7 @@ Most headline-making data breaches do not happen in one step. An attacker phishe
 
 Can you add **micro-segmentation** on top of a traditional VPN to limit lateral movement? **Yes** — using extra VLANs, internal firewalls, or separate segmentation tools. The catch is that it becomes **one more complex system to buy, configure, and keep in sync** every time an app moves or a team changes.
 
-With OpenZiti, micro-segmentation isn't an add-on — it is built into how connections work from day one. Each person and device only receives private, encrypted paths to the exact apps their role allows. Everything else doesn't just say "Access Denied" — **it does not exist on their network at all**.
+With OpenZiti, micro-segmentation isn't an add-on — it is built into how connections work from day one. Each person, device, and service only receives private, encrypted paths to the exact apps their role allows. Everything else doesn't just say "Access Denied" — **it does not exist on their network at all**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/why-least-privilege-on-dark.svg">
@@ -72,6 +73,7 @@ With OpenZiti, micro-segmentation isn't an add-on — it is built into how conne
 </picture>
 
 - **One compromised laptop does not equal a company-wide breach.**
+- **Servers are contained too:** A hacked web server or build runner can only reach the services its own identity is allowed to use.
 - **Contractors and partners** can be given temporary access to *one* specific tool without ever touching your internal network.
 - **Instant offboarding:** Revoking an identity cuts off access everywhere in seconds.
 
@@ -89,12 +91,26 @@ OpenZiti replaces that central bottleneck with an intelligent, always-on overlay
 </picture>
 
 - **Zero "connect to VPN" popups:** It runs quietly in the background. Users just open their apps normally.
-- **Faster performance:** Traffic takes the shortest path straight to AWS, Azure, Oracle Cloud, your office, or an edge device.
+- **No forced detour:** Traffic to AWS, Azure, Oracle Cloud, your office, or an edge device doesn't have to pass through a central office gateway. Actual speed depends on where you place your OpenZiti routers.
 - **Survives network changes:** Switching from home Wi-Fi to mobile 5G doesn't kick you out of your work.
 
 ---
 
-## 5. Adopt at Your Own Pace — No "Big Bang" Rewrite
+## 5. Beyond Remote Access: Every Connection Gets an Identity
+
+So far, most of the examples have been people reaching apps. That's where most teams start, but nothing in the model says an identity has to belong to a person. The same rules — verified identity, explicit permission, nothing exposed — apply to software and machines:
+
+- **Service to service:** The orders service can reach the payments database. Nothing else can, even from the server next door or another cloud. (Network teams call this *east-west* traffic.)
+- **Automation and AI agents:** A build job or AI agent gets its own identity and reaches one internal API, with no shared VPN account or IP allowlist.
+- **Factories and devices (OT / IoT):** A vendor services one machine without ever joining the plant network. Most industrial controllers can't run OpenZiti software themselves, so a gateway sits in front of them.
+- **Inside the app itself:** With the OpenZiti SDK built in, an application carries its own identity and needs no port open to the network.
+
+> [!NOTE]
+> The Baked Pasta sandbox demonstrates the last one: a person reaching an app with OpenZiti embedded in it. The other examples use the same model but aren't part of the sandbox.
+
+---
+
+## 6. Adopt at Your Own Pace — No "Big Bang" Rewrite
 
 A common worry is: *"This sounds great, but do we have to rewrite all our software?"*
 
@@ -116,8 +132,9 @@ A common worry is: *"This sounds great, but do we have to rewrite all our softwa
 | :--- | :--- | :--- |
 | **Can strangers on the internet find your servers?** | Yes — open public ports are scanned 24/7 | **No** — your app servers are outbound-only ("dark"); only the hardened overlay accepts verified connections |
 | **What happens if one laptop is compromised?** | By default, the attacker can roam (blocking this requires bolting on & maintaining separate micro-segmentation tools) | **Contained by default** — least-privilege micro-segmentation is built in; other apps don't exist to that device |
-| **What is the day-to-day employee experience?** | Manual VPN logins, slow connections, frequent drops | **Invisible** — always-on, fast, works from anywhere |
+| **What is the day-to-day employee experience?** | Manual VPN logins, slow connections, frequent drops | **Invisible** — always-on, works from anywhere |
 | **Can it span multiple clouds and offices?** | Complex site-to-site VPNs and overlapping IP headaches | **Effortless** — one unified private overlay across all clouds |
+| **Does it cover services, devices, and automation?** | Possible, but access is typically granted by network, not by service | **Yes** — each gets its own identity and per-service permissions |
 | **Do we have to rewrite existing apps?** | No | **No** — start with drop-in tunnelers, embed SDKs later |
 | **Is it locked to one vendor?** | Often proprietary hardware or per-seat appliances | **100% Open Source** (Apache 2.0), self-hostable anywhere |
 

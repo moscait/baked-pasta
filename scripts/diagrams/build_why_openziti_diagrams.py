@@ -402,15 +402,15 @@ def everywhere_no_vpn(t):
     s.arrow([(630, 187), (772, 187)], color="bad", label="Hairpin hop", at=(701, 165), both=True)
 
     # Bottom row: OpenZiti
-    s.zone(28, 290, 984, 184, "OPENZITI: ALWAYS-ON, FASTEST PATH TO EVERY CLOUD & OFFICE", fill="good_bg", line="good_line", label_color="good")
+    s.zone(28, 290, 984, 184, "OPENZITI: ALWAYS-ON, ONE NETWORK FOR EVERY CLOUD & OFFICE", fill="good_bg", line="good_line", label_color="good")
     s.card(52, 338, 200, 110, "Remote Worker", ["Always-on in background", "Zero VPN popups", "Survives Wi-Fi ↔ 5G"], tone="good")
-    s.card(366, 338, 224, 110, "OpenZiti Mesh", ["Smartest, fastest route", "Multi-cloud & on-prem", "Self-healing paths"], tone="accent")
+    s.card(366, 338, 224, 110, "OpenZiti Mesh", ["No central choke point", "Multi-cloud & on-prem", "Self-healing paths"], tone="accent")
 
     s.card(714, 326, 274, 42, "Cloud Apps (AWS / Azure / OCI)", [], tone="default", title_size=13)
     s.card(714, 376, 274, 42, "Office & On-Prem Servers", [], tone="default", title_size=13)
     s.card(714, 426, 274, 42, "Home Lab / Edge Devices", [], tone="default", title_size=13)
 
-    s.arrow([(252, 393), (366, 393)], color="overlay", label="Direct", at=(309, 370), both=True, width=2.6)
+    s.arrow([(252, 393), (366, 393)], color="overlay", label="No detour", at=(309, 370), both=True, width=2.6)
     s.arrow([(590, 368), (714, 347)], color="overlay", width=2.2)
     s.arrow([(590, 393), (714, 397)], color="overlay", width=2.2)
     s.arrow([(590, 418), (714, 447)], color="overlay", width=2.2)
