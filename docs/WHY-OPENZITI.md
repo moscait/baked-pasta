@@ -73,6 +73,7 @@ With OpenZiti, micro-segmentation isn't an add-on — it is built into how conne
 </picture>
 
 - **One compromised laptop does not equal a company-wide breach.**
+- **Signing in opens nothing by itself:** A VPN rule for a network also covers the next app added to it. In OpenZiti, a new app stays out of reach until a policy covers it.
 - **Servers are contained too:** A hacked web server or build runner can only reach the services its own identity is allowed to use.
 - **Contractors and partners** can be given temporary access to *one* specific tool without ever touching your internal network.
 - **Instant offboarding:** Revoking an identity cuts off access everywhere in seconds.
@@ -92,6 +93,7 @@ OpenZiti replaces that central bottleneck with an intelligent, always-on overlay
 
 - **Zero "connect to VPN" popups:** It runs quietly in the background. Users just open their apps normally.
 - **Quicker to set up and change:** Once the overlay is running, adding an app or a user is a policy change — no new inbound firewall rules, site-to-site tunnels, or IP clashes to untangle.
+- **Policies follow roles, not addresses:** When a team grows or an app moves to a new server, the same policies still apply.
 - **No forced detour:** Traffic to AWS, Azure, Oracle Cloud, your office, or an edge device doesn't have to pass through a central office gateway. Actual speed depends on where you place your OpenZiti routers.
 - **Survives network changes:** Switching from home Wi-Fi to mobile 5G doesn't kick you out of your work.
 
@@ -109,9 +111,28 @@ So far, most of the examples have been people reaching apps. That's where most t
 > [!NOTE]
 > The Baked Pasta sandbox demonstrates the last one: a person reaching an app with OpenZiti embedded in it. The other examples use the same model but aren't part of the sandbox.
 
+The Cloud Security Alliance has published on this approach as [Identity-Defined Reachability](https://cloudsecurityalliance.org/blog/2026/10/30/identity-defined-reachability-reducing-exposure-and-connectivity-friction-in-an-age-of-machine-speed-attack).
+
 ---
 
-## 6. Adopt at Your Own Pace — No "Big Bang" Rewrite
+## 6. Suspend One Supplier, Keep Everyone Else Working
+
+Suppose a supplier with 500 engineers uses 100 of your services, and that supplier is breached. On a shared network, you would be hunting through accounts and firewall rules, or disconnecting services that other people need.
+
+With OpenZiti, every one of those engineers carries the same attribute (a tag such as "Supplier A"), and one policy grants that tag its access. **One policy change suspends the entire supplier in seconds**, while everyone else keeps using the very same services through their own policies:
+
+| Access to the same 100 services | Normal day | During the incident | After the all-clear |
+| :--- | :--- | :--- | :--- |
+| **Supplier A: 500 engineers** | Allowed | **Suspended** | Restored |
+| **Supplier B** | Allowed | Still working | Allowed |
+| **Your own employees** | Allowed | Still working | Allowed |
+| **Automated systems** | Allowed | Still working | Allowed |
+
+Reversing that one change brings the whole supplier back. When you plan for this, make sure no other policy also grants the supplier access, and test how quickly sessions that are already open end, as well as whether new ones are refused.
+
+---
+
+## 7. Adopt at Your Own Pace — No "Big Bang" Rewrite
 
 A common worry is: *"This sounds great, but do we have to rewrite all our software?"*
 
@@ -124,6 +145,8 @@ A common worry is: *"This sounds great, but do we have to rewrite all our softwa
 
 1. **Step 1 — Start Today (Zero Code Changes):** Drop a lightweight OpenZiti Tunneler next to your existing apps, databases, or servers, and install the OpenZiti Edge app on laptops/phones. You can close public inbound ports and retire legacy VPNs immediately.
 2. **Step 2 — Go Further (Embedded in Your App):** For crown-jewel or newly built software, developers can embed the OpenZiti SDK directly inside the application code. The app doesn't even open a local network port — end-to-end encryption runs directly from code to code.
+
+Either way, move **one connection at a time**: migrate it, test it, have a rollback plan, and only then close the old route.
 
 ---
 
@@ -159,3 +182,7 @@ make sandbox-up
 ```
 
 See the [README](../README.md) for the quickstart, or launch the live **[Browser Slide Show](https://moscait.github.io/baked-pasta/docs/why-openziti-slides.html)** to walk your team through these concepts in presentation mode.
+
+---
+
+*With thanks to Philip Griffiths, NetFoundry, for contributions from his US DoW Zero Trust practitioner training.*

@@ -314,7 +314,7 @@ def least_privilege(t):
         "Payroll and Production Servers remain completely hidden and unreachable.",
     )
     s.header(
-        "Stopping Lateral Movement (Zero Blast Radius)",
+        "Stopping Lateral Movement (Minimizing Blast Radius)",
         "Even if one laptop is stolen or infected, the rest of the company stays invisible.",
     )
 

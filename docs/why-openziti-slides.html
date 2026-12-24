@@ -284,6 +284,13 @@
       color: var(--muted);
     }
 
+    .compare-table td.bad {
+      color: var(--bad);
+      font-weight: 600;
+    }
+
+    .slide a { color: var(--accent); }
+
     .compare-table td.good {
       color: var(--good);
       font-weight: 600;
@@ -493,6 +500,7 @@
       .controls, .notes-panel { display: none !important; }
       .slide {
         display: flex !important;
+        animation: none !important; /* otherwise the active slide prints blank */
         flex-direction: column;
         gap: 14px;
         width: 100%;
@@ -582,8 +590,8 @@
             <span>Each employee or contractor only sees the exact apps their job requires.</span>
           </div>
           <div class="takeaway">
-            <strong>Micro-segmentation built in — not bolted on</strong>
-            <span>You can add segmentation to a VPN with extra firewalls and VLANs, but it's one more complex system to maintain. OpenZiti includes it by default.</span>
+            <strong>Signing in opens nothing by itself</strong>
+            <span>A VPN rule for a network also covers the next app added to it. In OpenZiti, a new app stays out of reach until a policy covers it.</span>
           </div>
           <div class="takeaway">
             <strong>Servers are contained too</strong>
@@ -593,7 +601,7 @@
       </section>
 
       <!-- Slide 5: Works Anywhere -->
-      <section class="slide" data-title="Works Anywhere (No VPN Bottleneck)" data-notes="'Faster' here means setup and change, not a raw network speed claim: once the overlay is running, adding an app or a user is a policy change, with no new inbound firewall rules or site-to-site tunnels. Then highlight the everyday user experience! Security tools fail when employees hate them. OpenZiti runs silently in the background, avoids the detour through a central office gateway, and doesn't drop when you move from Wi-Fi to 5G.">
+      <section class="slide" data-title="Works Anywhere (No VPN Bottleneck)" data-notes="'Faster' here means setup and change, not a raw network speed claim: once the overlay is running, adding an app or a user is a policy change, with no new inbound firewall rules or site-to-site tunnels. Policies are written against roles, so a team can double in size without new policies, and an app can move to a new server without changing who may reach it. Then highlight the everyday user experience! Security tools fail when employees hate them. OpenZiti runs silently in the background, avoids the detour through a central office gateway, and doesn't drop when you move from Wi-Fi to 5G.">
         <span class="eyebrow">4 · Effortless Experience</span>
         <h2>Faster to Set Up, Simpler to Use Than a Traditional VPN</h2>
         <figure class="diagram-frame">
@@ -603,7 +611,7 @@
         <div class="takeaways">
           <div class="takeaway">
             <strong>Quicker to set up and change</strong>
-            <span>Add an app or a user with a policy change — no new inbound firewall rules, site-to-site tunnels, or IP clashes to untangle.</span>
+            <span>Policies follow roles, not addresses. When a team grows or an app moves, the same policies still apply — no new inbound firewall rules.</span>
           </div>
           <div class="takeaway">
             <strong>Zero "connect to VPN" popups</strong>
@@ -641,11 +649,73 @@
             <p>With the SDK built in, the application carries its own identity and needs no port open to the network. Baked Pasta's demo app works this way.</p>
           </div>
         </div>
+        <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">
+          The Cloud Security Alliance has published on this approach as <a href="https://cloudsecurityalliance.org/blog/2026/10/30/identity-defined-reachability-reducing-exposure-and-connectivity-friction-in-an-age-of-machine-speed-attack" target="_blank" rel="noopener">Identity-Defined Reachability</a>.
+        </p>
       </section>
 
-      <!-- Slide 7: Adoption Paths -->
-      <section class="slide" data-title="Adopt at Your Own Pace" data-notes="Reassure stakeholders that this is not a risky rip-and-replace project. Step 1 takes minutes using drop-in tunnelers with zero code changes. Step 2 lets developers embed OpenZiti directly into critical apps over time.">
-        <span class="eyebrow">6 · Practical Rollout</span>
+      <!-- Slide 7: Precise Response -->
+      <section class="slide" data-title="Suspend One Supplier, Keep Everyone Else Working" data-notes="This is where the model shows its power at enterprise scale. A supplier with 500 engineers uses 100 of your services, and that supplier is breached. On a shared network you would be hunting through accounts and firewall rules, or disconnecting services that other people need. Here every one of those engineers carries the same attribute, 'Supplier A', and one policy grants that attribute access. Change that one policy and all 500 lose access to all 100 services. Everyone else reaches the same services through their own policies, so nothing changes for them. This is an illustrative example; the Baked Pasta demo shows the small version, taking one person's access away and giving it back. Two things to get right in a real rollout: make sure no other policy also grants the supplier access, and test how quickly sessions that are already open end, as well as whether new ones are refused.">
+        <span class="eyebrow">6 · Precise Response</span>
+        <h2>Suspend One Supplier, Keep Everyone Else Working</h2>
+        <p class="lead">
+          A supplier with 500 engineers uses 100 of your services — and the supplier is breached. One policy change suspends all of them in seconds.
+        </p>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Access to the same 100 services</th>
+              <th>Normal day</th>
+              <th>During the incident</th>
+              <th>After the all-clear</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Supplier A: 500 engineers</strong></td>
+              <td class="good">✓ Allowed</td>
+              <td class="bad">✕ Suspended</td>
+              <td class="good">✓ Restored</td>
+            </tr>
+            <tr>
+              <td><strong>Supplier B</strong></td>
+              <td class="good">✓ Allowed</td>
+              <td class="good">✓ Still working</td>
+              <td class="good">✓ Allowed</td>
+            </tr>
+            <tr>
+              <td><strong>Your own employees</strong></td>
+              <td class="good">✓ Allowed</td>
+              <td class="good">✓ Still working</td>
+              <td class="good">✓ Allowed</td>
+            </tr>
+            <tr>
+              <td><strong>Automated systems</strong></td>
+              <td class="good">✓ Allowed</td>
+              <td class="good">✓ Still working</td>
+              <td class="good">✓ Allowed</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="takeaways">
+          <div class="takeaway">
+            <strong>One change, not 500</strong>
+            <span>Every engineer is tagged "Supplier A", and one policy covers that tag. No account-by-account cleanup.</span>
+          </div>
+          <div class="takeaway">
+            <strong>The services stay up</strong>
+            <span>Other suppliers and employees have their own policies, so they keep using the very same services.</span>
+          </div>
+          <div class="takeaway">
+            <strong>Just as easy to undo</strong>
+            <span>Reverse the same policy change, and the whole supplier is back to work.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 8: Adoption Paths -->
+      <section class="slide" data-title="Adopt at Your Own Pace" data-notes="Reassure stakeholders that this is not a risky rip-and-replace project. Step 1 takes minutes using drop-in tunnelers with zero code changes. Step 2 lets developers embed OpenZiti directly into critical apps over time. Suggest moving one connection at a time: migrate it, test it, have a rollback plan, and only then close the old route.">
+        <span class="eyebrow">7 · Practical Rollout</span>
         <h2>Start Today With Zero Code Changes</h2>
         <figure class="diagram-frame">
           <img class="diagram-light" src="../assets/diagrams/why-adoption-paths.svg" alt="Two adoption paths: drop-in tunnelers first, embedded SDK later">
@@ -653,9 +723,9 @@
         </figure>
       </section>
 
-      <!-- Slide 8: At a Glance Comparison -->
+      <!-- Slide 9: At a Glance Comparison -->
       <section class="slide" data-title="VPN vs. OpenZiti at a Glance" data-notes="Summarize the differences in one scannable table for executives and decision-makers.">
-        <span class="eyebrow">7 · Side-by-Side</span>
+        <span class="eyebrow">8 · Side-by-Side</span>
         <h2>Traditional VPN vs. OpenZiti</h2>
         <table class="compare-table">
           <thead>
@@ -705,9 +775,9 @@
         </table>
       </section>
 
-      <!-- Slide 9: Benefits by Role -->
+      <!-- Slide 10: Benefits by Role -->
       <section class="slide" data-title="What It Means for Every Role" data-notes="Connect the technical benefits to what each audience in the room cares about most: risk & cost for leaders, convenience for staff, less toil for IT, and simpler networking for developers.">
-        <span class="eyebrow">8 · Value Across the Organization</span>
+        <span class="eyebrow">9 · Value Across the Organization</span>
         <h2>Why Every Team Wins</h2>
         <div class="grid-2">
           <div class="role-card">
@@ -729,9 +799,9 @@
         </div>
       </section>
 
-      <!-- Slide 10: Myths Debunked -->
+      <!-- Slide 11: Myths Debunked -->
       <section class="slide" data-title="Common Myths Debunked" data-notes="Address the top three objections before they come up in Q&A: rewriting code, performance, and open-source longevity.">
-        <span class="eyebrow">9 · Quick Answers</span>
+        <span class="eyebrow">10 · Quick Answers</span>
         <h2>Common Questions &amp; Myths</h2>
         <div class="myth-card">
           <div class="myth-q">Myth: "We'd have to rewrite all our existing software."</div>
@@ -747,9 +817,9 @@
         </div>
       </section>
 
-      <!-- Slide 11: Try It Live -->
+      <!-- Slide 12: Try It Live -->
       <section class="slide hero-slide" data-title="Try It Live in 5 Minutes" data-notes="Close on the bigger idea: remote access is where most teams start, and the same model covers every connection. Then give a concrete call to action. Baked Pasta lets anyone spin up a local side-by-side demo comparing a standard exposed app with a dark, zero-port OpenZiti app in 5 minutes.">
-        <span class="eyebrow">10 · Next Step</span>
+        <span class="eyebrow">11 · Next Step</span>
         <h2>See It Live in 5 Minutes</h2>
         <p class="lead">
           Remote access is where most teams start. <strong>The same model covers every connection.</strong>
@@ -768,6 +838,9 @@
             <span>Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>P</kbd> and choose <em>Save as PDF</em> (landscape).</span>
           </div>
         </div>
+        <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">
+          With thanks to Philip Griffiths, NetFoundry, for contributions from his US DoW Zero Trust practitioner training.
+        </p>
       </section>
 
     </main>
@@ -783,7 +856,7 @@
 
       <div class="ctrl-group">
         <button class="btn" id="btn-prev" type="button" aria-label="Previous slide">← Prev</button>
-        <span class="counter" id="counter">1 / 11</span>
+        <span class="counter" id="counter">1 / 12</span>
         <button class="btn" id="btn-next" type="button" aria-label="Next slide">Next →</button>
       </div>
 
