@@ -35,7 +35,7 @@
 <rect x="653.5" y="154" width="95" height="22" rx="11" fill="#FFFDF9" stroke="#B83227" stroke-width="1.2"/>
 <text x="701" y="169" font-size="11" font-weight="650" fill="#B83227" text-anchor="middle">Hairpin hop</text>
 <rect x="28" y="290" width="984" height="184" rx="14" fill="#E8F5EF" stroke="#8CC8B0" stroke-width="1.5"/>
-<text x="46" y="316" font-size="11.5" font-weight="700" fill="#1E6B52" text-anchor="start" letter-spacing="0.08em">OPENZITI: ALWAYS-ON, FASTEST PATH TO EVERY CLOUD &amp; OFFICE</text>
+<text x="46" y="316" font-size="11.5" font-weight="700" fill="#1E6B52" text-anchor="start" letter-spacing="0.08em">OPENZITI: ALWAYS-ON, ONE NETWORK FOR EVERY CLOUD &amp; OFFICE</text>
 <rect x="52" y="338" width="200" height="110" rx="10" fill="#E8F5EF" stroke="#8CC8B0" stroke-width="1.5"/>
 <text x="68" y="364" font-size="14.5" font-weight="700" fill="#1E6B52" text-anchor="start">Remote Worker</text>
 <text x="68" y="384" font-size="12" font-weight="400" fill="#5E6E69" text-anchor="start">Always-on in background</text>
@@ -43,7 +43,7 @@
 <text x="68" y="418" font-size="12" font-weight="400" fill="#5E6E69" text-anchor="start">Survives Wi-Fi ↔ 5G</text>
 <rect x="366" y="338" width="224" height="110" rx="10" fill="#FFF4E8" stroke="#E9A27F" stroke-width="1.5"/>
 <text x="382" y="364" font-size="14.5" font-weight="700" fill="#14302B" text-anchor="start">OpenZiti Mesh</text>
-<text x="382" y="384" font-size="12" font-weight="400" fill="#5E6E69" text-anchor="start">Smartest, fastest route</text>
+<text x="382" y="384" font-size="12" font-weight="400" fill="#5E6E69" text-anchor="start">No central choke point</text>
 <text x="382" y="401" font-size="12" font-weight="400" fill="#5E6E69" text-anchor="start">Multi-cloud &amp; on-prem</text>
 <text x="382" y="418" font-size="12" font-weight="400" fill="#5E6E69" text-anchor="start">Self-healing paths</text>
 <rect x="714" y="326" width="274" height="42" rx="10" fill="#FFFFFF" stroke="#CDBFA6" stroke-width="1.5"/>
@@ -53,8 +53,8 @@
 <rect x="714" y="426" width="274" height="42" rx="10" fill="#FFFFFF" stroke="#CDBFA6" stroke-width="1.5"/>
 <text x="730" y="452" font-size="13" font-weight="700" fill="#14302B" text-anchor="start">Home Lab / Edge Devices</text>
 <path d="M252 393 L366 393" fill="none" stroke="#D9481C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-overlay)" marker-start="url(#arr-overlay)"/>
-<rect x="277.0" y="359" width="64" height="22" rx="11" fill="#FFFDF9" stroke="#D9481C" stroke-width="1.2"/>
-<text x="309" y="374" font-size="11" font-weight="650" fill="#D9481C" text-anchor="middle">Direct</text>
+<rect x="268.5" y="359" width="81" height="22" rx="11" fill="#FFFDF9" stroke="#D9481C" stroke-width="1.2"/>
+<text x="309" y="374" font-size="11" font-weight="650" fill="#D9481C" text-anchor="middle">No detour</text>
 <path d="M590 368 L714 347" fill="none" stroke="#D9481C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-overlay)"/>
 <path d="M590 393 L714 397" fill="none" stroke="#D9481C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-overlay)"/>
 <path d="M590 418 L714 447" fill="none" stroke="#D9481C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-overlay)"/>
