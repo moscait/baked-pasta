@@ -84,7 +84,13 @@ On first run this creates a git-ignored `.env` (mode `0600`) containing a random
 
 ### 3. Access Local Services
 - **Developer Portal Dashboard**: [http://menu.local:8080](http://menu.local:8080)
-- **Standard Application**: [http://app.local:8080](http://app.local:8080)
+- **Standard Application**: [http://app.local:8080](http://app.local:8080), served through the `menu` container. The app has no port of its own on your computer. To add one, for example `localhost:8082`, create `docker-compose.override.yaml` and run `make sandbox-up` again:
+  ```yaml
+  services:
+    app:
+      ports:
+        - "127.0.0.1:8082:8080"
+  ```
 - **Admin Console**: [https://zt.local:8443/zac/](https://zt.local:8443/zac/) (user `admin`; run `make admin-password` for the password, which is stored in `.env`). This is ZAC unless you [chose BPC](#-choosing-the-admin-console-zac-or-bpc).
 
 ### 4. Enroll Local Client & Access Dark App
@@ -93,6 +99,9 @@ On first run this creates a git-ignored `.env` (mode `0600`) containing a random
    - The token works once and expires about three hours after the sandbox is created.
    - After `make sandbox-teardown`, remove the old `zt-host-client` identity from the app, then download and add a new token. The teardown can't do this for you.
 3. Access the dark Zero-Trust application securely over the overlay at: [http://zt-app-local:8080](http://zt-app-local:8080).
+
+> [!NOTE]
+> **Why does the browser say "Not secure"?** It only looks at the address, which starts with `http://`, and can't see OpenZiti. The traffic is encrypted from Desktop Edge on your computer all the way into the app's container. The unencrypted parts, from the browser to Desktop Edge and from the OpenZiti SDK to the web server inside the container, never cross a network.
 
 ### 5. Tear Down
 ```bash

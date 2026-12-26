@@ -63,3 +63,6 @@ zt-app/HelloZiti-host.json
 id_rsa*
 id_ecdsa*
 id_ed25519*
+
+# Personal sandbox changes, such as extra ports
+docker-compose.override.yaml

@@ -120,7 +120,7 @@ def sandbox(t):
 
     s.zone(44, 228, 872, 368, "DOCKER / PODMAN COMPOSE NETWORK", fill="inner", line="inner_line", dashed=True, label_x=178)
     s.card(68, 268, 260, 90, "menu", ["nginx: portal, ZAC, proxy"], [":8080", ":8443"])
-    s.card(350, 268, 260, 90, "app", ["Spring Boot + Vaadin (plain HTTP)"], [":8082"])
+    s.card(350, 268, 260, 90, "app", ["Spring Boot + Vaadin (plain HTTP)"], ["via menu :8080"])
     s.card(632, 268, 260, 90, "dns-server", ["Local DNS proxy"], [":5300/udp"])
     s.card(68, 400, 260, 90, "ziti-controller", ["Controller + edge router"], [":1280", ":8444"])
     s.card(350, 400, 260, 90, "ziti-setup", ["One-shot: services, policies,", "identities, TLS certificate"])
