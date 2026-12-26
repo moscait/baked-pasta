@@ -63,7 +63,9 @@ Run the entire OpenZiti ecosystem—controller, router, console, and sample appl
 </picture>
 
 ### 1. Requirements
-- **Docker** with Docker Compose plugin (or **Podman** with Podman Compose).
+- **Docker** with Docker Compose plugin, or **Podman** with a Compose provider (`docker-compose` or `podman-compose`) that `podman compose` can run. On macOS, start the Podman VM first with `podman machine start`.
+  - `make` uses `docker` if it is installed and `podman` otherwise. To choose, add `CONTAINER_ENGINE=podman` (or `docker`) to the `make` command. A shell alias such as `docker=podman` isn't visible to `make`, and isn't needed.
+  - With Podman, type `podman compose` wherever this guide shows `docker compose`.
 - Add the following loopback domain entries to `/etc/hosts` (requires `sudo`):
   ```hosts
   127.0.0.1 app.local menu.local ziti-controller.local zt.local
@@ -92,9 +94,11 @@ On first run this creates a git-ignored `.env` (mode `0600`) containing a random
 
 ### 5. Tear Down
 ```bash
-docker compose down -v
-# or using Makefile:
+# Stop and remove the containers; keep the controller's data for next time
 make sandbox-down
+
+# Also delete the data (controller database, certificates, identities) to start from scratch
+docker compose --profile vaadin down -v
 ```
 
 ---
