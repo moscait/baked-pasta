@@ -206,6 +206,18 @@
   retries: 3
   delay: 3
 
+# End MCP server sessions (mcp/ziti-mcp.sh) first: they share the controller's network namespace,
+# and Podman refuses to remove a container that others depend on.
+- name: End OpenZiti MCP server sessions
+  ansible.builtin.shell: |
+    for rt in podman docker; do
+      if command -v "$rt" >/dev/null 2>&1; then
+        "$rt" ps -aq --filter label=baked-pasta.component=ziti-mcp | xargs -r "$rt" rm -f
+      fi
+    done
+  failed_when: false
+  changed_when: false
+
 - name: Clean up legacy or previous stack containers
   ansible.builtin.shell: |
     if command -v podman >/dev/null 2>&1; then

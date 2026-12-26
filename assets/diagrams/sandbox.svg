@@ -32,8 +32,8 @@
 <rect x="350" y="268" width="260" height="90" rx="10" fill="#FFFFFF" stroke="#CDBFA6" stroke-width="1.5"/>
 <text x="366" y="294" font-size="15" font-weight="650" fill="#14302B" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">app</text>
 <text x="366" y="315" font-size="12.5" font-weight="400" fill="#5E6E69" text-anchor="start">Spring Boot + Vaadin (plain HTTP)</text>
-<rect x="366" y="328" width="51" height="20" rx="10" fill="#FBE3A6"/>
-<text x="391.5" y="342" font-size="11.5" font-weight="600" fill="#14302B" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">:8082</text>
+<rect x="366" y="328" width="114" height="20" rx="10" fill="#FBE3A6"/>
+<text x="423.0" y="342" font-size="11.5" font-weight="600" fill="#14302B" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">via menu :8080</text>
 <rect x="632" y="268" width="260" height="90" rx="10" fill="#FFFFFF" stroke="#CDBFA6" stroke-width="1.5"/>
 <text x="648" y="294" font-size="15" font-weight="650" fill="#14302B" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">dns-server</text>
 <text x="648" y="315" font-size="12.5" font-weight="400" fill="#5E6E69" text-anchor="start">Local DNS proxy</text>

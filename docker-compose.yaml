@@ -244,8 +244,7 @@ services:
     user: "100:101"
     security_opt:
       - no-new-privileges:true
-    ports:
-      - "${SANDBOX_BIND_ADDR:-127.0.0.1}:8082:8080"
+    # No published port: http://app.local:8080 reaches this container through the menu container.
     environment:
       - MG_HOSTNAMES=app.local
     depends_on:

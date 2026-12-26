@@ -78,7 +78,11 @@ $(foreach app,$(APPS),$(eval $(call APP_RULES,$(app))))
 # ==============================================================================
 # Mode A: Local Developer Sandbox (Full Demo Environment)
 # ==============================================================================
-.PHONY: sandbox-up sandbox-down sandbox-logs sandbox-status
+.PHONY: sandbox-up sandbox-down sandbox-teardown sandbox-logs sandbox-status
+
+# Add the OpenZiti MCP server for AI clients to the sandbox (see mcp/README.md).
+# Example: make sandbox-up MCP=1
+MCP ?=
 
 # Generate a local .env (mode 600) with a random sandbox admin password on first run.
 .env:
@@ -126,10 +130,42 @@ ifeq ($(CONSOLE),bpc-vaadin)
 else
 	@BAKED_PASTA_CONSOLE='$(CONSOLE)' $(COMPOSE) up -d
 endif
+ifneq ($(filter 1 yes true,$(MCP)),)
+	@$(MAKE) --no-print-directory mcp-setup TARGET=
+endif
+	@echo ""
+	@echo "✔ The sandbox is up. It can take a minute to finish setting up."
+	@echo "  Start page:     http://menu.local:8080"
+	@echo "  Admin console:  https://zt.local:8443/zac/"
+	@echo "                  User admin; for the password, run: make admin-password"
+
+# Print the local sandbox's console login. sandbox-up doesn't show it, because its output gets shared.
+.PHONY: admin-password
+admin-password:
+	@pw=$$(sed -n 's/^OPENZITI_ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1); \
+	if [ -z "$$pw" ]; then echo "No sandbox password yet. Run 'make sandbox-up' first." >&2; exit 1; fi; \
+	echo "User:     admin"; \
+	echo "Password: $$pw"
 
 sandbox-down:
 	@echo "==> Stopping local developer sandbox..."
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh stop
 	@$(COMPOSE) --profile vaadin down
+
+# Delete the sandbox with its data: controller database, certificates, identities, MCP server.
+# Keeps .env, downloaded images and the console. YES=1 skips the prompt.
+sandbox-teardown:
+	@if [ -z "$(filter 1 yes true,$(YES))" ]; then \
+		printf "This deletes the sandbox's OpenZiti network, including every enrolled identity. Continue? [y/N] "; \
+		read -r answer; case "$$answer" in y|Y|yes) ;; *) echo "Cancelled."; exit 1 ;; esac; \
+	fi
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh remove
+	@$(COMPOSE) --profile vaadin down -v
+	@echo "✔ The sandbox and its data were deleted."
+	@echo "  If you enrolled this computer: OpenZiti Desktop Edge still has the old zt-host-client"
+	@echo "  identity, which no longer works. This script can't remove it, so"
+	@echo "  select it in the app and click the minus button. After the next 'make sandbox-up',"
+	@echo "  download a new token from http://menu.local:8080 and add it."
 
 sandbox-logs:
 	@$(COMPOSE) logs -f
@@ -221,6 +257,27 @@ ziti-logs:
 
 ziti-status:
 	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml ps
+
+# ==============================================================================
+# Optional, either mode: OpenZiti MCP server for AI clients (see mcp/README.md)
+# ==============================================================================
+# Without TARGET these act on the local sandbox; with it, on a host deployed by deploy-ziti.sh.
+# Read-only unless WRITE=1. Run mcp-setup again to change that.
+# Example: make mcp-setup            make mcp-setup TARGET=user@host
+# mcp-inspector opens a web page for testing the server; mcp-clients shows how to connect AI apps.
+.PHONY: mcp-setup mcp-inspector mcp-clients mcp-remove
+
+mcp-setup:
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh setup $(if $(TARGET),--ssh '$(TARGET)',) $(if $(filter 1 yes true,$(WRITE)),--write,)
+
+mcp-inspector:
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh inspect $(if $(TARGET),--ssh '$(TARGET)',)
+
+mcp-clients:
+	@./mcp/ziti-mcp.sh clients $(if $(TARGET),--ssh '$(TARGET)',)
+
+mcp-remove:
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh remove $(if $(TARGET),--ssh '$(TARGET)',)
 
 # ==============================================================================
 # Optional: Oracle Cloud (OCI) host for Mode B (see infrastructure/oracle-cloud/README.md)

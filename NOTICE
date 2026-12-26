@@ -9,8 +9,8 @@ endorsed by NetFoundry Inc. or the OpenZiti project.
 ------------------------------------------------------------------------
 
 This project downloads and serves the following third-party software. It is
-not stored in this repository; scripts/fetch-console.sh downloads it and
-verifies the SHA-256 checksums below.
+not stored in this repository; scripts/fetch-console.sh and
+mcp/Dockerfile download it and verify the SHA-256 checksums below.
 
 OpenZiti Admin Console (ZAC)
   Source:    https://github.com/openziti/ziti-console
@@ -32,6 +32,19 @@ OpenZiti Admin Console (ZAC)
 
   Licenses for the console's own dependencies are listed in
   3rdpartylicenses.txt inside each console archive.
+
+OpenZiti MCP server, optional (make mcp-setup; downloaded by mcp/Dockerfile)
+  Source:    https://github.com/openziti/ziti-mcp-server
+  Build:     release v0.11.0, unmodified Linux binaries,
+             sha256 49193f681592e5473d59aecd1d2ee185188aca8a021b9db687432eeacd0f7dcb (amd64)
+             sha256 18d65d6c1b97fb5cd249e31ffd2bad5ba7cac4789f2e42ce74eb6b06c432bc21 (arm64)
+  License:   Apache License, Version 2.0
+  Copyright NetFoundry Inc.
+
+MCP Inspector, optional (make mcp-inspector; container image used by mcp/Dockerfile)
+  Source:    https://github.com/modelcontextprotocol/inspector
+  Build:     ghcr.io/modelcontextprotocol/inspector:2.21.0, pinned by digest
+  License:   Apache License, Version 2.0, and MIT License (see its LICENSE file)
 
 Baked Pasta Console (BPC), optional alternative to ZAC (CONSOLE=bpc)
   Source:    https://github.com/moscait/baked-pasta-console

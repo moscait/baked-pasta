@@ -46,8 +46,8 @@
                 <div class="zac-creds" style="margin-left: auto; font-size: 0.75rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; margin-right: 12px;">
                     <span>Console Login:</span>
                     <code style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 4px; color: var(--color-zt); font-family: monospace;">admin</code>
-                    <span>/ password in</span>
-                    <code style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 4px; color: var(--color-zt); font-family: monospace;">.env</code>
+                    <span>/ password:</span>
+                    <code style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 4px; color: var(--color-zt); font-family: monospace;">make admin-password</code>
                 </div>
                 <a href="/zac/" target="_blank" class="btn-zac-link" style="font-size: 0.8rem; color: var(--color-zt); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(139, 92, 246, 0.3); padding: 4px 10px; border-radius: 12px; background: rgba(139, 92, 246, 0.05); transition: all 0.2s; cursor: pointer;">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -276,7 +276,7 @@
                                     <span class="topo-node-name">ziti-controller.local</span>
                                     <span class="topo-badge">Container</span>
                                 </div>
-                                <div class="topo-node-meta">openziti/quickstart:1.5.16</div>
+                                <div class="topo-node-meta">openziti/quickstart:2.0.8</div>
                                 <div class="topo-node-details">
                                     <div class="topo-detail-row">
                                         <span class="lbl">Ports:</span>
@@ -311,7 +311,7 @@
                                 <div class="topo-node-details">
                                     <div class="topo-detail-row">
                                         <span class="lbl">Ports:</span>
-                                        <span class="val font-mono">127.0.0.1:8082</span>
+                                        <span class="val font-mono">8080, through menu.local</span>
                                     </div>
                                     <div class="topo-detail-row">
                                         <span class="lbl">Volume:</span>
@@ -360,7 +360,7 @@
                                 <span class="topo-node-name">ziti-setup (Orchestrator)</span>
                                 <span class="topo-badge">One-off Setup</span>
                             </div>
-                            <div class="topo-node-meta">openziti/quickstart:1.5.16</div>
+                            <div class="topo-node-meta">openziti/quickstart:2.0.8</div>
                             <div class="topo-node-details">
                                 <div class="topo-detail-row">
                                     <span class="lbl">Status:</span>
@@ -400,8 +400,9 @@
                     </svg>
                 </div>
                 <h2>Standard Application</h2>
-                <p class="card-desc">A standard web application exposed on the host's public network interface.
-                    Vulnerable to direct network scanning, port probing, and unauthorized traffic.</p>
+                <p class="card-desc">A standard web application behind an ordinary web proxy (menu.local). Anyone who can
+                    reach the proxy's port can find and open it. In this sandbox, that is only your own computer
+                    by default.</p>
 
                 <div class="network-stats">
                     <div class="stat-row">
@@ -482,6 +483,14 @@
                         </svg>
                     </a>
                 </div>
+
+                <details class="browser-note">
+                    <summary>Why does my browser say &ldquo;Not secure&rdquo;?</summary>
+                    <p>The browser only looks at the address, which starts with <code>http://</code>. It can't see
+                        that OpenZiti encrypts the traffic from Desktop Edge on your computer all the way into the
+                        app's container. The unencrypted parts never leave your computer or that container, so
+                        nothing readable crosses the network.</p>
+                </details>
 
                 <!-- OpenZiti Client Enrollment Helper -->
                 <div class="enrollment-helper">
