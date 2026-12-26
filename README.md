@@ -220,6 +220,19 @@ Setting `BAKED_PASTA_CONSOLE=bpc` in your environment makes BPC the default. Swi
 
 ---
 
+## 🤖 Optional: OpenZiti MCP Server for AI Clients
+
+Lets an AI client such as Claude Code answer questions about your OpenZiti network. Add it to either configuration once it's running:
+
+```bash
+make mcp-setup                    # local sandbox
+make mcp-setup TARGET=user@host   # Oracle Cloud or any other deployed host
+```
+
+It's read-only unless you add `WRITE=1`, has its own OpenZiti identity, and opens no ports. See the [MCP server guide](mcp/README.md).
+
+---
+
 ## 📂 Repository Directory Structure
 
 ```
@@ -242,6 +255,7 @@ Setting `BAKED_PASTA_CONSOLE=bpc` in your environment makes BPC the default. Swi
 │   └── templates/                # Jinja2 compose template (secrets come from .env at runtime)
 ├── app/                          # Standard Spring Boot demo application (HTTP)
 ├── zt-app/                       # Secure demo application embedded with OpenZiti Java SDK
+├── mcp/                          # Optional OpenZiti MCP server for AI clients (either configuration)
 ├── menu/                         # Configuration 1: Local sandbox developer portal & UI (zac/ fetched)
 ├── assets/logo/                  # Logo, wordmark and GitHub social preview (built by scripts/logo/)
 ├── assets/diagrams/              # README architecture diagrams, light & dark (built by scripts/diagrams/)

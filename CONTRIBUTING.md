@@ -19,6 +19,7 @@ problems go through the private process in [SECURITY.md](SECURITY.md), never a p
 | `docker-compose.yaml`, `menu/` | Configuration 1: the all-local sandbox |
 | `deploy-ziti.sh`, `infrastructure/` | Configuration 2: routable infrastructure (Ansible, compose template, nginx, OpenTofu) |
 | `app/`, `zt-app/` | Demo applications (Spring Boot; `zt-app` embeds the OpenZiti Java SDK) |
+| `mcp/` | Optional OpenZiti MCP server for AI clients, for either configuration |
 | `scripts/` | Admin Console fetch/build, logo and diagram generators, console demo recorder |
 | `docs/DECISIONS.md` | Decision log: why things are the way they are. Add an entry when you make a choice a future reader would have to rediscover |
 
@@ -44,7 +45,7 @@ CI runs the same checks (`.github/workflows/ci.yml`):
 ```bash
 (cd app && ./mvnw verify)
 (cd zt-app && ./mvnw verify)
-shellcheck -S warning deploy-ziti.sh infrastructure/deploy.sh scripts/*.sh scripts/console-demo/*.sh
+shellcheck -S warning deploy-ziti.sh infrastructure/deploy.sh scripts/*.sh scripts/console-demo/*.sh mcp/*.sh
 OPENZITI_ADMIN_PASSWORD=x docker compose config --quiet
 python3 scripts/diagrams/build_diagrams.py && git diff --exit-code assets/diagrams/
 ```

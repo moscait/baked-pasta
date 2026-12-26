@@ -129,6 +129,7 @@ endif
 
 sandbox-down:
 	@echo "==> Stopping local developer sandbox..."
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh stop
 	@$(COMPOSE) --profile vaadin down
 
 sandbox-logs:
@@ -221,6 +222,20 @@ ziti-logs:
 
 ziti-status:
 	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml ps
+
+# ==============================================================================
+# Optional, either mode: OpenZiti MCP server for AI clients (see mcp/README.md)
+# ==============================================================================
+# Without TARGET these act on the local sandbox; with it, on a host deployed by deploy-ziti.sh.
+# Read-only unless WRITE=1. Run mcp-setup again to change that.
+# Example: make mcp-setup            make mcp-setup TARGET=user@host
+.PHONY: mcp-setup mcp-remove
+
+mcp-setup:
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh setup $(if $(TARGET),--ssh '$(TARGET)',) $(if $(filter 1 yes true,$(WRITE)),--write,)
+
+mcp-remove:
+	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh remove $(if $(TARGET),--ssh '$(TARGET)',)
 
 # ==============================================================================
 # Optional: Oracle Cloud (OCI) host for Mode B (see infrastructure/oracle-cloud/README.md)

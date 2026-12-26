@@ -44,6 +44,18 @@
         path: "{{ ziti_install_dir }}/docker-compose.yaml"
       register: compose_file
 
+    # End MCP server sessions (mcp/ziti-mcp.sh) first: they share the controller's network namespace,
+    # and Podman refuses to remove a container that others depend on.
+    - name: End OpenZiti MCP server sessions
+      ansible.builtin.shell: |
+        for rt in podman docker; do
+          if command -v "$rt" >/dev/null 2>&1; then
+            "$rt" ps -aq --filter label=baked-pasta.component=ziti-mcp | xargs -r "$rt" rm -f
+          fi
+        done
+      failed_when: false
+      changed_when: false
+
     - name: Stop stack with compose
       when: compose_file.stat.exists
       ansible.builtin.shell: |
@@ -88,6 +100,19 @@
         for rt in podman docker; do
           if command -v "$rt" >/dev/null 2>&1; then
             "$rt" volume rm -f {{ pki_volume }} 2>/dev/null || true
+          fi
+        done
+      failed_when: false
+      changed_when: false
+
+    # Its identity belongs to the controller deleted above, so it is useless afterwards.
+    - name: Remove the OpenZiti MCP server's identity volume and image
+      when: not (keep_data | bool)
+      ansible.builtin.shell: |
+        for rt in podman docker; do
+          if command -v "$rt" >/dev/null 2>&1; then
+            "$rt" volume rm -f baked-pasta-ziti-mcp 2>/dev/null || true
+            "$rt" rmi localhost/baked-pasta-ziti-mcp:local 2>/dev/null || true
           fi
         done
       failed_when: false

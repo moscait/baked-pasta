@@ -36,6 +36,7 @@ holds.
 | [D-15](#d-15-private-reporting-channels-go-through-github) | Private reporting channels go through GitHub | Accepted |
 | [D-16](#d-16-publish-with-a-fresh-repository-and-a-single-initial-commit) | Publish with a fresh repository and a single initial commit | Accepted |
 | [D-17](#d-17-the-admin-console-is-selectable-zac-or-bpc) | The admin console is selectable: ZAC or BPC | Accepted |
+| [D-18](#d-18-the-openziti-mcp-server-is-an-add-on-started-per-session) | The OpenZiti MCP server is an add-on, started per session | Accepted |
 
 ---
 
@@ -427,3 +428,43 @@ host, `/fabric/v1` now reaches the controller (401 JSON without a session) inste
 
 **Revisit when** BPC is ready to be the default (then consider whether the modified ZAC build in
 D-04 is still needed).
+
+## D-18: The OpenZiti MCP server is an add-on, started per session
+
+*Status: Accepted 2026-12-26.*
+
+**Context.** The official MCP server (`openziti/ziti-mcp-server` 0.11.0) lets AI clients query and
+manage an OpenZiti network. It speaks only stdio, has no container image, and its `--read-only`
+option hides tools inside the server without limiting what its login may do. On deployed hosts the
+management API is internal (D-02).
+
+**Decision.**
+
+- `mcp/ziti-mcp.sh` adds it to a running sandbox or, with `--ssh`, a deployed host. It is not a
+  compose service, so adding it needs no redeploy or Cloudflare token, and nothing idles between
+  sessions.
+- The AI client starts one container per session, locally or over SSH. It shares the controller's
+  network namespace: that reaches the internal management port, and the controller's certificate
+  always covers `localhost`, so TLS verification stays on.
+- It has its own identity, limited by controller permissions and never an admin. Read access lists
+  the `.read` permissions rather than using `admin_readonly`, which includes pending enrollments.
+  Router records still contain unused enrollment tokens, so `mcp/entrypoint.sh` masks them.
+
+**Considered.** Publishing it as an OpenZiti service through `openziti/mcp-gateway`: that needs zrok
+or Agora as well. An HTTP bridge behind Cloudflare Access: that puts a management path on the public
+edge. Both are more to run than SSH, which deployed hosts already have.
+
+**What was verified** (OpenZiti 2.0.8, Podman on arm64). With read access the controller answers 401
+to enrollment and authenticator lists, and no read tool returned an unmasked enrollment token for a
+pending device or router. With write access, making itself an admin, changing its own permissions,
+resetting the admin password, creating an enrollment for the admin and deleting the admin all
+returned 401. The remote path was tested with a stand-in for SSH against a controller started from
+the deployment template, not on a real host.
+
+**Consequences.** Remote use needs SSH and passwordless sudo, so it suits operators, not a wider
+team. Podman won't remove the controller while a session shares its network, so `sandbox-down`,
+redeploys and teardown end sessions first. OpenZiti labels its permission system beta. The binary's
+version and checksums are updated by hand; Dependabot covers only the base image.
+
+**Revisit when** the MCP server gains an HTTP transport or an official image, when its `--read-only`
+mode masks tokens itself, or when people without SSH access need it.

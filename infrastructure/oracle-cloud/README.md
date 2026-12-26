@@ -103,6 +103,10 @@ nc -vz -w 5 ziti.example.com 443                               # times out (clos
 
 On the host, check the containers with `sudo docker ps` on Ubuntu or `sudo podman ps` on Oracle Linux.
 
+### Optional: let an AI client query the network
+
+`make mcp-setup TARGET=<ssh_user>@<host>` (from the repository root) adds the OpenZiti MCP server to the running host. It's read-only by default and works over SSH, so no port is opened in the security list. See the [MCP server guide](../../mcp/README.md).
+
 ## 💲 Cost (Always Free)
 
 With the defaults, everything this module creates is covered by Oracle's [Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) allowance. The allowance is per tenancy, so other instances you run count against it too.
