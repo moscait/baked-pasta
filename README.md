@@ -85,7 +85,7 @@ On first run this creates a git-ignored `.env` (mode `0600`) containing a random
 ### 3. Access Local Services
 - **Developer Portal Dashboard**: [http://menu.local:8080](http://menu.local:8080)
 - **Standard Application**: [http://app.local:8080](http://app.local:8080)
-- **Admin Console**: [https://zt.local:8443/zac/](https://zt.local:8443/zac/) (user `admin`, password from `OPENZITI_ADMIN_PASSWORD` in `.env`). This is ZAC unless you [chose BPC](#-choosing-the-admin-console-zac-or-bpc).
+- **Admin Console**: [https://zt.local:8443/zac/](https://zt.local:8443/zac/) (user `admin`; run `make admin-password` for the password, which is stored in `.env`). This is ZAC unless you [chose BPC](#-choosing-the-admin-console-zac-or-bpc).
 
 ### 4. Enroll Local Client & Access Dark App
 1. Download the generated client enrollment token (`zt-host-client.jwt`) from the Developer Portal dashboard.

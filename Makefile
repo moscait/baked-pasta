@@ -133,6 +133,19 @@ endif
 ifneq ($(filter 1 yes true,$(MCP)),)
 	@$(MAKE) --no-print-directory mcp-setup TARGET=
 endif
+	@echo ""
+	@echo "✔ The sandbox is up. It can take a minute to finish setting up."
+	@echo "  Start page:     http://menu.local:8080"
+	@echo "  Admin console:  https://zt.local:8443/zac/"
+	@echo "                  User admin; for the password, run: make admin-password"
+
+# Print the local sandbox's console login. sandbox-up doesn't show it, because its output gets shared.
+.PHONY: admin-password
+admin-password:
+	@pw=$$(sed -n 's/^OPENZITI_ADMIN_PASSWORD=//p' .env 2>/dev/null | tail -n 1); \
+	if [ -z "$$pw" ]; then echo "No sandbox password yet. Run 'make sandbox-up' first." >&2; exit 1; fi; \
+	echo "User:     admin"; \
+	echo "Password: $$pw"
 
 sandbox-down:
 	@echo "==> Stopping local developer sandbox..."
