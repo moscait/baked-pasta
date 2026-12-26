@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "openziti-sandbox": {
+      "type": "stdio",
+      "command": "sh",
+      "args": ["/entrypoint.sh", "--controller", "ziti-controller.local:1280"]
+    }
+  }
+}

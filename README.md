@@ -80,7 +80,7 @@ make sandbox-up
 On first run this creates a git-ignored `.env` (mode `0600`) containing a random OpenZiti admin password, downloads the OpenZiti Admin Console (ZAC) release into `menu/zac/` (checked against a pinned SHA-256; see [Choosing the Admin Console](#-choosing-the-admin-console-zac-or-bpc) for BPC), then runs `docker compose up -d`. The demo app images are pulled from `ghcr.io/moscait/`; if they can't be pulled, Compose builds them from `app/` and `zt-app/` automatically. There are no default credentials; `docker compose up` fails fast if `OPENZITI_ADMIN_PASSWORD` is unset.
 
 > [!NOTE]
-> Every sandbox port is bound to `127.0.0.1`. To deliberately expose the sandbox to your LAN, add `SANDBOX_BIND_ADDR=0.0.0.0` to `.env`. If you previously ran the sandbox with the old `admin`/`admin` credentials, reset it with `docker compose down -v` so the controller is re-initialized with the new password.
+> Every sandbox port is bound to `127.0.0.1`. To deliberately expose the sandbox to your LAN, add `SANDBOX_BIND_ADDR=0.0.0.0` to `.env`. If you previously ran the sandbox with the old `admin`/`admin` credentials, reset it with `make sandbox-teardown` so the controller is re-initialized with the new password.
 
 ### 3. Access Local Services
 - **Developer Portal Dashboard**: [http://menu.local:8080](http://menu.local:8080)
@@ -90,6 +90,8 @@ On first run this creates a git-ignored `.env` (mode `0600`) containing a random
 ### 4. Enroll Local Client & Access Dark App
 1. Download the generated client enrollment token (`zt-host-client.jwt`) from the Developer Portal dashboard.
 2. In **OpenZiti Desktop Edge**, click **Add Identity** and import the `.jwt` file.
+   - The token works once and expires about three hours after the sandbox is created.
+   - After `make sandbox-teardown`, remove the old `zt-host-client` identity from the app, then download and add a new token. The teardown can't do this for you.
 3. Access the dark Zero-Trust application securely over the overlay at: [http://zt-app-local:8080](http://zt-app-local:8080).
 
 ### 5. Tear Down
@@ -98,7 +100,7 @@ On first run this creates a git-ignored `.env` (mode `0600`) containing a random
 make sandbox-down
 
 # Also delete the data (controller database, certificates, identities) to start from scratch
-docker compose --profile vaadin down -v
+make sandbox-teardown             # asks first; YES=1 skips the question
 ```
 
 ---
@@ -222,11 +224,15 @@ Setting `BAKED_PASTA_CONSOLE=bpc` in your environment makes BPC the default. Swi
 
 ## 🤖 Optional: OpenZiti MCP Server for AI Clients
 
-Lets an AI client such as Claude Code answer questions about your OpenZiti network. Add it to either configuration once it's running:
+Lets an AI client, in the cloud or running locally, answer questions about your OpenZiti network. It works with either configuration:
 
 ```bash
-make mcp-setup                    # local sandbox
+make sandbox-up MCP=1             # local sandbox (or make mcp-setup if it's already running)
 make mcp-setup TARGET=user@host   # Oracle Cloud or any other deployed host
+
+make mcp-inspector                # test it in your browser with the MCP Inspector
+make mcp-clients                  # how to connect Claude, ChatGPT, Gemini, LM Studio, Osaurus and others
+make mcp-remove                   # remove it again (add TARGET=user@host for a deployed host)
 ```
 
 It's read-only unless you add `WRITE=1`, has its own OpenZiti identity, and opens no ports. See the [MCP server guide](mcp/README.md).

@@ -41,6 +41,11 @@ OpenZiti MCP server, optional (make mcp-setup; downloaded by mcp/Dockerfile)
   License:   Apache License, Version 2.0
   Copyright NetFoundry Inc.
 
+MCP Inspector, optional (make mcp-inspector; container image used by mcp/Dockerfile)
+  Source:    https://github.com/modelcontextprotocol/inspector
+  Build:     ghcr.io/modelcontextprotocol/inspector:2.21.0, pinned by digest
+  License:   Apache License, Version 2.0, and MIT License (see its LICENSE file)
+
 Baked Pasta Console (BPC), optional alternative to ZAC (CONSOLE=bpc)
   Source:    https://github.com/moscait/baked-pasta-console
   Build:     release v0.2.3, ziti-console.zip,

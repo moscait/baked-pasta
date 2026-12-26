@@ -450,6 +450,12 @@ management API is internal (D-02).
   the `.read` permissions rather than using `admin_readonly`, which includes pending enrollments.
   Router records still contain unused enrollment tokens, so `mcp/entrypoint.sh` masks them.
 
+- `make mcp-inspector` runs the MCP Inspector in its own container with the server binary inside,
+  because the Inspector starts stdio servers itself. It joins the sandbox network instead of the
+  controller's namespace so it can publish its page, on loopback only.
+- `run --essentials` offers 13 read tools for local models: about 2,300 tokens of tool definitions
+  instead of 10,900.
+
 **Considered.** Publishing it as an OpenZiti service through `openziti/mcp-gateway`: that needs zrok
 or Agora as well. An HTTP bridge behind Cloudflare Access: that puts a management path on the public
 edge. Both are more to run than SSH, which deployed hosts already have.
@@ -464,7 +470,8 @@ the deployment template, not on a real host.
 **Consequences.** Remote use needs SSH and passwordless sudo, so it suits operators, not a wider
 team. Podman won't remove the controller while a session shares its network, so `sandbox-down`,
 redeploys and teardown end sessions first. OpenZiti labels its permission system beta. The binary's
-version and checksums are updated by hand; Dependabot covers only the base image.
+version and checksums are updated by hand; Dependabot covers only the images. The Inspector version
+is also named in `mcp/ziti-mcp.sh` and `mcp/README.md` for use with `npx`.
 
 **Revisit when** the MCP server gains an HTTP transport or an official image, when its `--read-only`
 mode masks tokens itself, or when people without SSH access need it.

@@ -1,7 +1,9 @@
-# OpenZiti MCP server (https://github.com/openziti/ziti-mcp-server), which has no official image.
-# Installs the release binary after checking its SHA-256. Built by mcp/ziti-mcp.sh setup.
+# Two images, built by mcp/ziti-mcp.sh.
+#
+# server: the OpenZiti MCP server (https://github.com/openziti/ziti-mcp-server), which has no official image.
+# Installs the release binary after checking its SHA-256.
 # To update: change the version and both checksums (from the release's checksums.txt) together.
-FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS server
 
 ARG ZITI_MCP_VERSION=0.11.0
 ARG SHA256_AMD64=49193f681592e5473d59aecd1d2ee185188aca8a021b9db687432eeacd0f7dcb
@@ -23,3 +25,14 @@ COPY entrypoint.sh /entrypoint.sh
 USER 2171:2171
 ENV HOME=/tmp
 ENTRYPOINT ["sh", "/entrypoint.sh"]
+
+# inspector: the official MCP Inspector plus the server above. The Inspector starts stdio servers
+# itself, so the server has to be inside the same container.
+FROM ghcr.io/modelcontextprotocol/inspector:2.21.0@sha256:52d8b90533b0eaf18ab73332d75556f325a578c4b97264114e13a66672e929dc AS inspector
+COPY --from=server /usr/local/bin/ziti-mcp-server /usr/local/bin/ziti-mcp-server
+COPY entrypoint.sh /entrypoint.sh
+COPY inspector.json /inspector.json
+# The user that can read the identity volume.
+USER 2171:2171
+ENV HOME=/tmp
+CMD ["--web", "--config", "/inspector.json"]
