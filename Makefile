@@ -14,6 +14,13 @@ APPS     := $(patsubst %/,%,$(APP_DIRS))
 # Example: make maven-build MVN_FLAGS="" (to run tests)
 MVN_FLAGS ?= -DskipTests
 
+# Container engine: docker if it is installed, otherwise podman. make does not see shell aliases
+# (such as docker=podman), so this looks for the real command.
+# Example: make sandbox-up CONTAINER_ENGINE=podman
+CONTAINER_ENGINE ?= $(shell if ! command -v docker >/dev/null 2>&1 && command -v podman >/dev/null 2>&1; then echo podman; else echo docker; fi)
+# "podman compose" hands over to docker-compose or podman-compose, one of which must be installed.
+COMPOSE ?= $(CONTAINER_ENGINE) compose
+
 # Docker registry/namespace prefix (optional, e.g. "myregistry.io/origname/")
 DOCKER_REGISTRY ?=
 # Docker image tag
@@ -50,7 +57,7 @@ maven-build-$(1):
 docker-build-$(1): maven-build-$(1)
 	@echo "==> Building Docker image for $(1)..."
 	@if [ -f $(1)/Dockerfile ]; then \
-		docker build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) $(1); \
+		$$(CONTAINER_ENGINE) build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) $(1); \
 	else \
 		echo "No Dockerfile found in $(1), skipping docker build."; \
 	fi
@@ -104,7 +111,7 @@ sandbox-console:
 ifeq ($(CONSOLE),bpc-vaadin)
 	@if [ -n "$(BPC_DIR)" ]; then \
 		echo "==> Building Baked Pasta Console (Vaadin) image from $(BPC_DIR)/vaadin..."; \
-		DOCKER_BUILDKIT=1 docker build -t baked-pasta-console-vaadin:local "$(BPC_DIR)/vaadin"; \
+		DOCKER_BUILDKIT=1 $(CONTAINER_ENGINE) build -t baked-pasta-console-vaadin:local "$(BPC_DIR)/vaadin"; \
 	else \
 		echo "==> Using Baked Pasta Console (Vaadin) container image."; \
 	fi
@@ -115,20 +122,20 @@ endif
 sandbox-up: .env sandbox-console
 	@echo "==> Starting local developer sandbox (ports bound to 127.0.0.1, console: $(CONSOLE))..."
 ifeq ($(CONSOLE),bpc-vaadin)
-	@BAKED_PASTA_CONSOLE=bpc-vaadin $(if $(BPC_DIR),BPC_VAADIN_IMAGE=baked-pasta-console-vaadin:local,) docker compose --profile vaadin up -d
+	@BAKED_PASTA_CONSOLE=bpc-vaadin $(if $(BPC_DIR),BPC_VAADIN_IMAGE=baked-pasta-console-vaadin:local,) $(COMPOSE) --profile vaadin up -d
 else
-	@BAKED_PASTA_CONSOLE='$(CONSOLE)' docker compose up -d
+	@BAKED_PASTA_CONSOLE='$(CONSOLE)' $(COMPOSE) up -d
 endif
 
 sandbox-down:
 	@echo "==> Stopping local developer sandbox..."
-	@docker compose --profile vaadin down
+	@$(COMPOSE) --profile vaadin down
 
 sandbox-logs:
-	@docker compose logs -f
+	@$(COMPOSE) logs -f
 
 sandbox-status:
-	@docker compose ps
+	@$(COMPOSE) ps
 
 # ==============================================================================
 # Mode B: Routable OpenZiti Infrastructure (Edge Controller, Router, Console via Cloudflare)
@@ -200,20 +207,20 @@ ziti-up:
 	@if [ "$(ACCESS)" != cloudflare ]; then echo "make ziti-up supports only ACCESS=cloudflare; use make ziti-deploy or ziti-ssh for ACCESS=$(ACCESS)." && exit 1; fi
 	@echo "==> Starting OpenZiti Infrastructure stack (console: $(CONSOLE))..."
 ifeq ($(CONSOLE),bpc-vaadin)
-	@CONSOLE_NGINX_CONF=default.vaadin.conf docker compose -f infrastructure/docker-compose.cloudflare.yaml --profile vaadin up -d
+	@CONSOLE_NGINX_CONF=default.vaadin.conf $(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml --profile vaadin up -d
 else
-	@docker compose -f infrastructure/docker-compose.cloudflare.yaml up -d
+	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml up -d
 endif
 
 ziti-down:
 	@echo "==> Stopping OpenZiti Infrastructure stack..."
-	@docker compose -f infrastructure/docker-compose.cloudflare.yaml --profile vaadin down
+	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml --profile vaadin down
 
 ziti-logs:
-	@docker compose -f infrastructure/docker-compose.cloudflare.yaml logs -f
+	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml logs -f
 
 ziti-status:
-	@docker compose -f infrastructure/docker-compose.cloudflare.yaml ps
+	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml ps
 
 # ==============================================================================
 # Optional: Oracle Cloud (OCI) host for Mode B (see infrastructure/oracle-cloud/README.md)

@@ -9,6 +9,7 @@
 #
 #   scripts/fetch-console.sh sandbox                  # -> menu/zac/               (stock upstream ZAC)
 #   scripts/fetch-console.sh infrastructure           # -> infrastructure/console/ (ZAC + Access Canvas)
+#   scripts/fetch-console.sh demo                     # -> scripts/console-demo/console/ (same build)
 #   scripts/fetch-console.sh <target> --console bpc   # Baked Pasta Console instead
 #   scripts/fetch-console.sh <target> --force         # replace an existing console, e.g. a custom build
 #
@@ -27,14 +28,14 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-usage() { sed -n '2,25p' "$0"; }
+usage() { sed -n '2,26p' "$0"; }
 
 TARGET=""
 CONSOLE="${BAKED_PASTA_CONSOLE:-zac}"
 FORCE=false
 while [ $# -gt 0 ]; do
     case "$1" in
-        sandbox|infrastructure) TARGET="$1"; shift ;;
+        sandbox|infrastructure|demo) TARGET="$1"; shift ;;
         --console) CONSOLE="${2:-}"; shift 2 ;;
         --console=*) CONSOLE="${1#*=}"; shift ;;
         --force) FORCE=true; shift ;;
@@ -47,6 +48,7 @@ done
 case "$TARGET" in
     sandbox) DEST="$ROOT/menu/zac" ;;
     infrastructure) DEST="$ROOT/infrastructure/console" ;;
+    demo) DEST="$ROOT/scripts/console-demo/console" ;;
 esac
 REL_DEST="${DEST#"$ROOT"/}"
 
@@ -58,7 +60,7 @@ case "$CONSOLE:$TARGET" in
         SHA256="359f65466ffea40fd1ec58a502323b5e045d266d586ff14c099f01d3fd681a72"
         LABEL="OpenZiti Admin Console 4.8.0"
         ;;
-    zac:infrastructure)
+    zac:infrastructure|zac:demo)
         # Build of https://github.com/moscait/ziti-console (main @ 35f72f9, ZAC 4.8.1) that adds
         # the Access Canvas view. Published as a release asset of this repository; see NOTICE.
         URL="https://github.com/moscait/baked-pasta/releases/download/console-4.8.1-access-canvas-35f72f9/ziti-console-4.8.1-access-canvas-35f72f9.zip"

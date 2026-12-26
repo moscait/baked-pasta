@@ -9,7 +9,9 @@ scripts/console-demo/run-demo.sh --console DIR    # record a different console b
 scripts/console-demo/run-demo.sh --keep           # leave the demo running at http://127.0.0.1:8099
 ```
 
-Needs Docker, Node.js and ffmpeg. The run takes about 4 minutes. Keep the machine awake: on macOS the script uses `caffeinate`, but if the machine sleeps anyway the recording stalls.
+By default it records the pinned OpenZiti Admin Console (ZAC) build with the Access Canvas, downloaded to `scripts/console-demo/console/` on first use. It doesn't use `infrastructure/console/`, which may hold a different console. The recorder follows ZAC's login form, so the Baked Pasta Console doesn't work with `--console`.
+
+Needs Docker or Podman, Node.js, ffmpeg, `curl` and `unzip`. The run takes about 4 minutes. Keep the machine awake: on macOS the script uses `caffeinate`, but if the machine sleeps anyway the recording stalls.
 
 ## What it does
 1. Starts a throwaway OpenZiti 2.0.8 controller and router (`zdemo-ctrl`) and an nginx serving the console (`zdemo-web`) on a `zdemo` network. The admin password is random for each run. It never touches a real controller.

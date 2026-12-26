@@ -24,6 +24,7 @@ config/
 # (or built by scripts/build-console.sh), never committed
 menu/zac/
 infrastructure/console/
+scripts/console-demo/console/
 
 # Temporary heartbeat files
 menu/zt-app-heartbeat.txt
