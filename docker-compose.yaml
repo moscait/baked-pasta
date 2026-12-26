@@ -51,7 +51,7 @@ services:
       - |
         # OpenZiti 2.x keeps its config in /persistent/instance-1/; a 1.x volume has ctrl.yaml at the top.
         if [ -f /persistent/ctrl.yaml ] && [ ! -d /persistent/instance-1 ]; then
-          echo "ERROR: this volume holds an OpenZiti 1.x controller. Run 'docker compose down -v' and start again." >&2
+          echo "ERROR: this volume holds an OpenZiti 1.x controller. Run 'docker compose down -v' (or 'podman compose down -v') and start again." >&2
           exit 1
         fi
         QuickstartCmd=(/var/openziti/ziti-bin/ziti edge quickstart --home /persistent --instance-id instance-1

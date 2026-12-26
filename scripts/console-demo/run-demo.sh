@@ -6,17 +6,18 @@
 # below the picture. The containers are removed afterwards. Nothing touches a real controller.
 #
 # Usage: scripts/console-demo/run-demo.sh [--console DIR] [--out FILE] [--dry] [--keep]
-#   --console DIR  console build to serve (default: infrastructure/console)
+#   --console DIR  console build to serve (default: the pinned OpenZiti Admin Console with the
+#                  Access Canvas, downloaded to scripts/console-demo/console on first use)
 #   --out FILE     video to write (default: access-canvas-demo.mp4 in the current directory)
 #   --dry          stop before Apply and save a screenshot per step instead of a video
 #   --keep         leave the containers running (console at http://127.0.0.1:8099)
 #
-# Needs: Docker, Node.js, ffmpeg. Keep the machine awake: if it sleeps mid-run, the recording stalls.
+# Needs: Docker or Podman, Node.js, ffmpeg. Keep the machine awake: if it sleeps mid-run, the recording stalls.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-CONSOLE="$REPO/infrastructure/console"
+CONSOLE=""
 OUT="$PWD/access-canvas-demo.mp4"
 MODE=full
 KEEP=0
@@ -26,7 +27,7 @@ while [ $# -gt 0 ]; do
     --out) OUT="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
     --dry) MODE=dry; shift ;;
     --keep) KEEP=1; shift ;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -34,7 +35,19 @@ done
 QUICKSTART=docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
 NGINX=docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
-for c in docker node ffmpeg; do command -v "$c" >/dev/null || { echo "Missing: $c" >&2; exit 1; }; done
+# Use docker if it is installed, otherwise podman. Override with CONTAINER_ENGINE=podman.
+ENGINE="${CONTAINER_ENGINE:-}"
+if [ -z "$ENGINE" ]; then
+  if ! command -v docker >/dev/null && command -v podman >/dev/null; then ENGINE=podman; else ENGINE=docker; fi
+fi
+docker() { command "$ENGINE" "$@"; }
+
+for c in "$ENGINE" node ffmpeg; do command -v "$c" >/dev/null || { echo "Missing: $c" >&2; exit 1; }; done
+if [ -z "$CONSOLE" ]; then
+  # Always ZAC, whatever BAKED_PASTA_CONSOLE says: record.js follows its login form and markup.
+  "$REPO/scripts/fetch-console.sh" demo --console zac
+  CONSOLE="$HERE/console"
+fi
 [ -f "$CONSOLE/index.html" ] || { echo "No console build in $CONSOLE" >&2; exit 1; }
 
 WORK="$(mktemp -d)"
@@ -48,7 +61,7 @@ cleanup() {
 trap cleanup EXIT
 
 # A random password that only this run knows.
-DEMO_ADMIN_PW="Demo-$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20)"
+DEMO_ADMIN_PW="Demo-$(openssl rand -hex 16)"
 export DEMO_ADMIN_PW
 if [ "$KEEP" = 1 ]; then echo "admin password: $DEMO_ADMIN_PW"; fi
 
