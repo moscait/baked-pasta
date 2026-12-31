@@ -3,7 +3,7 @@
 # server: the OpenZiti MCP server (https://github.com/openziti/ziti-mcp-server), which has no official image.
 # Installs the release binary after checking its SHA-256.
 # To update: change the version and both checksums (from the release's checksums.txt) together.
-FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS server
+FROM docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS server
 
 ARG ZITI_MCP_VERSION=0.11.0
 ARG SHA256_AMD64=49193f681592e5473d59aecd1d2ee185188aca8a021b9db687432eeacd0f7dcb
