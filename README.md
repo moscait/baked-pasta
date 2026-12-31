@@ -69,7 +69,9 @@ Run the entire OpenZiti ecosystem—controller, router, console, and sample appl
 - Add the following loopback domain entries to `/etc/hosts` (requires `sudo`):
   ```hosts
   127.0.0.1 app.local menu.local ziti-controller.local zt.local
+  ::1       app.local menu.local ziti-controller.local zt.local
   ```
+  The second line (IPv6) prevents a delay: without it, macOS can take 5 seconds to look up each `.local` name.
   *(Do **not** add `zt-app.local` or `zt-app-local`; the OpenZiti Desktop client intercepts these over the overlay).*
 
 ### 2. Launch the Sandbox
