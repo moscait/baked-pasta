@@ -83,7 +83,7 @@ services:
       - CONSOLE_TYPE=${BAKED_PASTA_CONSOLE:-zac}
     volumes:
       - ziti-sandbox-runtime:/persistent
-      - ./menu/zac:/workspace/menu/zac:ro
+      - ./menu/zac:/workspace/menu/zac:ro,z
     entrypoint:
       - bash
       - -c
@@ -349,9 +349,9 @@ services:
       - MG_HOSTNAMES=menu.local
       - CONSOLE_TYPE=${BAKED_PASTA_CONSOLE:-zac}
     volumes:
-      - ./menu:/usr/share/nginx/html:ro
-      - ./menu/default.conf:/etc/nginx/default.conf.template:ro
-      - ./menu/default.vaadin.conf:/etc/nginx/default.vaadin.conf.template:ro
+      - ./menu:/usr/share/nginx/html:ro,z
+      - ./menu/default.conf:/etc/nginx/default.conf.template:ro,z
+      - ./menu/default.vaadin.conf:/etc/nginx/default.vaadin.conf.template:ro,z
       - ziti-sandbox-runtime:/var/zt-runtime:ro
     depends_on:
       dns-server:

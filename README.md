@@ -63,7 +63,7 @@ Run the entire OpenZiti ecosystem—controller, router, console, and sample appl
 </picture>
 
 ### 1. Requirements
-- **Docker** with Docker Compose plugin, or **Podman** with a Compose provider (`docker-compose` or `podman-compose`) that `podman compose` can run. On macOS, start the Podman VM first with `podman machine start`.
+- **Docker** with Docker Compose plugin, or **Podman** with a Compose provider (`docker-compose` or `podman-compose`) that `podman compose` can run. On macOS, start the Podman VM first with `podman machine start`. On Linux, `docker-compose` needs the Podman API socket: enable it once with `systemctl --user enable --now podman.socket`.
   - `make` uses `docker` if it is installed and `podman` otherwise. To choose, add `CONTAINER_ENGINE=podman` (or `docker`) to the `make` command. A shell alias such as `docker=podman` isn't visible to `make`, and isn't needed.
   - With Podman, type `podman compose` wherever this guide shows `docker compose`.
 - Add the following loopback domain entries to `/etc/hosts` (requires `sudo`):
