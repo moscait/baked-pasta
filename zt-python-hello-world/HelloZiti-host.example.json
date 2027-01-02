@@ -1,0 +1,11 @@
+{
+    "ztAPI": "https://ziti-controller.local:1280/edge/client/v1",
+    "ztAPIs": null,
+    "configTypes": null,
+    "id": {
+        "key": "pem:-----BEGIN RSA PRIVATE KEY-----\nSOME KEY\n-----END RSA PRIVATE KEY-----\n",
+        "cert": "pem:-----BEGIN CERTIFICATE-----\nSOME CERT\n-----END CERTIFICATE-----\n",
+        "ca": "pem:-----BEGIN CERTIFICATE-----\nSOME OTHER CERT\n-----END CERTIFICATE-----\n"
+    },
+    "enableHa": false
+}
