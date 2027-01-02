@@ -63,16 +63,12 @@ Run the entire OpenZiti ecosystem—controller, router, console, and sample appl
 </picture>
 
 ### 1. Requirements
-- **Docker** with Docker Compose plugin, or **Podman** with a Compose provider (`docker-compose` or `podman-compose`) that `podman compose` can run. On macOS, start the Podman VM first with `podman machine start`. On Linux, `docker-compose` needs the Podman API socket: enable it once with `systemctl --user enable --now podman.socket`.
-  - `make` uses `docker` if it is installed and `podman` otherwise. To choose, add `CONTAINER_ENGINE=podman` (or `docker`) to the `make` command. A shell alias such as `docker=podman` isn't visible to `make`, and isn't needed.
-  - With Podman, type `podman compose` wherever this guide shows `docker compose`.
-- Add the following loopback domain entries to `/etc/hosts` (requires `sudo`):
-  ```hosts
-  127.0.0.1 app.local menu.local ziti-controller.local zt.local
-  ::1       app.local menu.local ziti-controller.local zt.local
-  ```
-  The second line (IPv6) prevents a delay: without it, macOS can take 5 seconds to look up each `.local` name.
-  *(Do **not** add `zt-app.local` or `zt-app-local`; the OpenZiti Desktop client intercepts these over the overlay).*
+Follow **[REQUIREMENTS.md](REQUIREMENTS.md)** for your system: [Windows](REQUIREMENTS.md#windows), [WSL](REQUIREMENTS.md#windows-with-wsl), [macOS](REQUIREMENTS.md#macos), [Fedora/RHEL](REQUIREMENTS.md#linux-fedora-rhel-and-compatible) or [Debian/Ubuntu](REQUIREMENTS.md#linux-debian-ubuntu-and-compatible). In short, you need:
+- **Docker** with the Compose plugin, or **Podman** with `podman-compose`
+- GNU Make, Bash, `curl` and `unzip`
+- A few entries in your hosts file
+
+With Podman, use the `make` commands rather than running `podman compose` yourself; they apply a [setting the sandbox needs](REQUIREMENTS.md#container-engine).
 
 ### 2. Launch the Sandbox
 From the repository root:
@@ -280,6 +276,7 @@ It's read-only unless you add `WRITE=1`, has its own OpenZiti identity, and open
 ├── docs/WHY-OPENZITI.md          # Non-technical overview of OpenZiti benefits with diagrams
 ├── docs/why-openziti-slides.html # Standalone browser slide-show deck for presenting Why Use OpenZiti
 ├── docs/DECISIONS.md             # Why things are built this way, and when to revisit each decision
+├── REQUIREMENTS.md               # What to install on Windows, WSL, macOS and Linux
 ├── docker-compose.yaml           # Configuration 1: Local sandbox compose definition
 ├── deploy-ziti.sh                # Workstation CLI for streaming infrastructure deployments over SSH
 ├── Makefile                      # Convenient shortcuts for building, running, and deploying

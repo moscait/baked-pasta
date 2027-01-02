@@ -35,10 +35,14 @@ done
 QUICKSTART=docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
 NGINX=docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
-# Use docker if it is installed, otherwise podman. Override with CONTAINER_ENGINE=podman.
+# Use docker if it is installed, otherwise podman. A "docker" command that is really Podman (the
+# podman-docker package) counts as podman. Override with CONTAINER_ENGINE=podman.
 ENGINE="${CONTAINER_ENGINE:-}"
 if [ -z "$ENGINE" ]; then
-  if ! command -v docker >/dev/null && command -v podman >/dev/null; then ENGINE=podman; else ENGINE=docker; fi
+  case "$(command docker --version 2>/dev/null || true)" in
+    ""|*[Pp]odman*) ENGINE=podman ;;
+    *) ENGINE=docker ;;
+  esac
 fi
 docker() { command "$ENGINE" "$@"; }
 

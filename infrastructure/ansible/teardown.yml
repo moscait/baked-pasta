@@ -44,6 +44,10 @@
         path: "{{ ziti_install_dir }}/docker-compose.yaml"
       register: compose_file
 
+    - name: Select the container engine
+      ansible.builtin.include_tasks: tasks/container-engine.yml
+
+    # The cleanup loops below cover both engines, in case an earlier deployment used the other one.
     # End MCP server sessions (mcp/ziti-mcp.sh) first: they share the controller's network namespace,
     # and Podman refuses to remove a container that others depend on.
     - name: End OpenZiti MCP server sessions
@@ -59,16 +63,7 @@
     - name: Stop stack with compose
       when: compose_file.stat.exists
       ansible.builtin.shell: |
-        VOL_FLAG="{{ '' if (keep_data | bool) else '-v' }}"
-        if command -v podman-compose >/dev/null 2>&1; then
-          podman-compose -f docker-compose.yaml down $VOL_FLAG
-        elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
-          docker compose down $VOL_FLAG --remove-orphans
-        elif command -v podman >/dev/null 2>&1; then
-          podman compose -f docker-compose.yaml down $VOL_FLAG
-        elif command -v docker-compose >/dev/null 2>&1; then
-          docker-compose down $VOL_FLAG --remove-orphans
-        fi
+        {{ compose_command }} -f docker-compose.yaml down {{ '' if (keep_data | bool) else '-v' }} {{ '--remove-orphans' if container_engine == 'docker' else '' }}
       args:
         chdir: "{{ ziti_install_dir }}"
       register: compose_down_result
@@ -126,11 +121,7 @@
 
     - name: Check for leftover stack containers
       ansible.builtin.shell: |
-        if command -v podman >/dev/null 2>&1; then
-          podman ps -a --format '{{ '{{' }}.Names{{ '}}' }}'
-        elif command -v docker >/dev/null 2>&1; then
-          docker ps -a --format '{{ '{{' }}.Names{{ '}}' }}'
-        fi
+        {{ container_engine }} ps -a --format '{{ '{{' }}.Names{{ '}}' }}'
       register: leftover_ps
       changed_when: false
       failed_when: false

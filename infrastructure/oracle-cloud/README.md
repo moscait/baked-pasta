@@ -25,7 +25,7 @@ Set `base_os` in `terraform.tfvars`:
 | `base_os` | Image | SSH user | Container engine | Host firewall |
 |---|---|---|---|---|
 | `ubuntu` (default) | Canonical Ubuntu `ubuntu_version` (default `24.04`) | `ubuntu` | Docker Engine | `ufw` |
-| `oraclelinux` | Oracle Linux `oraclelinux_version` (default `9`) | `opc` | Podman (+ `podman-compose` from EPEL, `podman-docker`) | `firewalld`, SELinux enforcing |
+| `oraclelinux` | Oracle Linux `oraclelinux_version` (default `9`) | `opc` | Podman (+ `podman-compose` from EPEL) | `firewalld`, SELinux enforcing |
 
 Oracle Linux is RHEL-compatible and is the closest option on OCI if you'd otherwise choose CentOS or Rocky. The playbook takes the same Fedora/RedHat path for it: it enables `oracle-epel-release` to get `podman-compose`, then sets up Podman and firewalld.
 
