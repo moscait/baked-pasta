@@ -4,6 +4,11 @@ name: openziti
 # Requires a .env next to this file (or exported vars) with OPENZITI_ADMIN_PASSWORD and
 # CLOUDFLARE_TUNNEL_TOKEN. There are deliberately NO default credentials.
 
+# For podman-compose only: don't put the stack in a pod. Podman lets no container outside a pod join the
+# network of one inside it, which the MCP server needs (mcp/ziti-mcp.sh).
+x-podman:
+  in_pod: false
+
 volumes:
   ziti-pki-data:
 

@@ -7,6 +7,11 @@ name: openziti
 {% set console_over_cloudflare = access in ['cloudflare', 'both'] %}
 # Admin console access: {{ access }}
 
+# For podman-compose only: don't put the stack in a pod. Podman lets no container outside a pod join the
+# network of one inside it, which the MCP server needs (mcp/ziti-mcp.sh).
+x-podman:
+  in_pod: false
+
 volumes:
   ziti-pki-data:
 

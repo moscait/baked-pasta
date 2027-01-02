@@ -5,6 +5,11 @@
 # - Every published port binds to 127.0.0.1 by default (override with SANDBOX_BIND_ADDR).
 # - The admin password is read from .env (created automatically by `make sandbox-up`).
 
+# For podman-compose only: don't put the stack in a pod. Podman lets no container outside a pod join the
+# network of one inside it, which the MCP server needs (mcp/ziti-mcp.sh).
+x-podman:
+  in_pod: false
+
 volumes:
   ziti-pki-data:        # Persists OpenZiti's CA certificates and database (owned by uid 2171)
   ziti-sandbox-runtime: # Shared non-root runtime volume for generated certs, tokens, log & heartbeat
