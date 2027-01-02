@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">Configuration 1: all-local containerized sandbox</title>
-<desc id="d">A browser and the OpenZiti Desktop Edge client on the workstation reach containers over 127.0.0.1. The menu nginx container serves the portal and Admin Console and proxies to the app and controller. zt-app binds a dark service through the controller&#x27;s edge router; ziti-setup provisions services, policies and identities.</desc>
+<desc id="d">A browser and the OpenZiti Desktop Edge client on the workstation reach containers over 127.0.0.1. The menu nginx container serves the portal and Admin Console and proxies to the app and controller. The OpenZiti versions of the apps bind dark services through the controller&#x27;s edge router; ziti-setup provisions services, policies and identities.</desc>
 <defs>
 <marker id="arr-http" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9FC2B8"/></marker>
 <marker id="arr-overlay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF7A4D"/></marker>
@@ -30,10 +30,12 @@
 <rect x="141" y="328" width="51" height="20" rx="10" fill="#3B3220"/>
 <text x="166.5" y="342" font-size="11.5" font-weight="600" fill="#FBE3A6" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">:8443</text>
 <rect x="350" y="268" width="260" height="90" rx="10" fill="#1E322C" stroke="#3D5A53" stroke-width="1.5"/>
-<text x="366" y="294" font-size="15" font-weight="650" fill="#F6ECDC" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">app</text>
-<text x="366" y="315" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">Spring Boot + Vaadin (plain HTTP)</text>
+<text x="366" y="294" font-size="15" font-weight="650" fill="#F6ECDC" text-anchor="start">Java and Python apps</text>
+<text x="366" y="315" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">Plain HTTP</text>
 <rect x="366" y="328" width="114" height="20" rx="10" fill="#3B3220"/>
 <text x="423.0" y="342" font-size="11.5" font-weight="600" fill="#FBE3A6" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">via menu :8080</text>
+<rect x="486" y="328" width="51" height="20" rx="10" fill="#3B3220"/>
+<text x="511.5" y="342" font-size="11.5" font-weight="600" fill="#FBE3A6" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">:8081</text>
 <rect x="632" y="268" width="260" height="90" rx="10" fill="#1E322C" stroke="#3D5A53" stroke-width="1.5"/>
 <text x="648" y="294" font-size="15" font-weight="650" fill="#F6ECDC" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">dns-server</text>
 <text x="648" y="315" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">Local DNS proxy</text>
@@ -51,8 +53,8 @@
 <text x="366" y="447" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">One-shot: services, policies,</text>
 <text x="366" y="465" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">identities, TLS certificate</text>
 <rect x="632" y="400" width="260" height="90" rx="10" fill="#2A211B" stroke="#9A4A2C" stroke-width="1.5"/>
-<text x="648" y="426" font-size="15" font-weight="650" fill="#F6ECDC" text-anchor="start" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">zt-app</text>
-<text x="648" y="447" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">OpenZiti Java SDK</text>
+<text x="648" y="426" font-size="15" font-weight="650" fill="#F6ECDC" text-anchor="start">Same apps + OpenZiti</text>
+<text x="648" y="447" font-size="12.5" font-weight="400" fill="#A8B8B2" text-anchor="start">OpenZiti Java and Python SDKs</text>
 <rect x="648" y="460" width="100" height="20" rx="10" fill="#3B3220"/>
 <text x="698.0" y="474" font-size="11.5" font-weight="600" fill="#FBE3A6" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">no open port</text>
 <rect x="68" y="530" width="824" height="44" rx="10" fill="none" stroke="#35504A" stroke-width="1.5" stroke-dasharray="4 4"/>
@@ -66,9 +68,9 @@
 <text x="198" y="382.5" font-size="11.5" font-weight="600" fill="#9FC2B8" text-anchor="middle">/edge API</text>
 <path d="M350 445 L328 445" fill="none" stroke="#9FC2B8" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-http)"/>
 <path d="M640 194 L640 252 L621 252 L621 379 L290 379 L290 400" fill="none" stroke="#FF7A4D" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-overlay)"/>
-<rect x="390.5" y="368" width="159" height="20" rx="10" fill="#0F1A18" stroke="#FF7A4D" stroke-width="1"/>
-<text x="470" y="382.5" font-size="11.5" font-weight="600" fill="#FF7A4D" text-anchor="middle">dials zt-app-secure-ui</text>
+<rect x="403.5" y="368" width="133" height="20" rx="10" fill="#0F1A18" stroke="#FF7A4D" stroke-width="1"/>
+<text x="470" y="382.5" font-size="11.5" font-weight="600" fill="#FF7A4D" text-anchor="middle">dials the services</text>
 <path d="M762 490 L762 510 L250 510 L250 490" fill="none" stroke="#FF7A4D" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-overlay)"/>
-<rect x="406.5" y="499" width="199" height="20" rx="10" fill="#0F1A18" stroke="#FF7A4D" stroke-width="1"/>
-<text x="506" y="513.5" font-size="11.5" font-weight="600" fill="#FF7A4D" text-anchor="middle">binds the service (outbound)</text>
+<rect x="403.5" y="499" width="205" height="20" rx="10" fill="#0F1A18" stroke="#FF7A4D" stroke-width="1"/>
+<text x="506" y="513.5" font-size="11.5" font-weight="600" fill="#FF7A4D" text-anchor="middle">binds the services (outbound)</text>
 </svg>

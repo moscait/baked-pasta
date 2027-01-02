@@ -139,6 +139,36 @@ body {
     gap: 32px;
 }
 
+/* One language: the same app without and with OpenZiti */
+.app-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.app-pair-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.app-pair-framework {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.app-pair-header p {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.app-pair-header code {
+    font-family: 'SFMono-Regular', Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.85em;
+}
+
 /* Base Card Design */
 .card {
     background: var(--card-bg);
@@ -825,9 +855,6 @@ body {
 }
 
 .enrollment-helper {
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -1159,7 +1186,7 @@ body {
 /* Topology Columns Grid */
 .topology-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     position: relative;
     z-index: 2;
@@ -1265,9 +1292,12 @@ body {
     grid-template-columns: 85px 1fr;
 }
 
+.topo-sub-node .topo-detail-row {
+    font-size: 0.7rem;
+}
+
 .topo-sub-node .topo-detail-row .val {
-    white-space: nowrap;
-    text-wrap: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .topo-detail-row .lbl {
@@ -1481,14 +1511,15 @@ body {
 .topology-container-wrapper[data-flow="standard"] .setup-path {
     opacity: 0.05;
 }
-.topology-container-wrapper[data-flow="standard"] .topo-node:not(#node-user-host):not(#node-menu-nginx):not(#node-app-local):not(#node-dns-server),
+.topology-container-wrapper[data-flow="standard"] .topo-node:not(#node-user-host):not(#node-menu-nginx):not(#node-app-local):not(#node-python-app):not(#node-dns-server),
 .topology-container-wrapper[data-flow="standard"] .topo-sub-node,
 .topology-container-wrapper[data-flow="standard"] .topo-overlay-cloud {
     opacity: 0.15;
     pointer-events: none;
 }
 .topology-container-wrapper[data-flow="standard"] #node-menu-nginx,
-.topology-container-wrapper[data-flow="standard"] #node-app-local {
+.topology-container-wrapper[data-flow="standard"] #node-app-local,
+.topology-container-wrapper[data-flow="standard"] #node-python-app {
     border-color: rgba(59, 130, 246, 0.4);
     box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
 }
@@ -1509,13 +1540,14 @@ body {
 .topology-container-wrapper[data-flow="zt"] .setup-path {
     opacity: 0.05;
 }
-.topology-container-wrapper[data-flow="zt"] .topo-node:not(#node-user-host):not(#node-dns-server):not(#node-ziti-controller):not(#node-zt-app-local),
+.topology-container-wrapper[data-flow="zt"] .topo-node:not(#node-user-host):not(#node-dns-server):not(#node-ziti-controller):not(#node-zt-app-local):not(#node-zt-python-app),
 .topology-container-wrapper[data-flow="zt"] #node-menu-nginx {
     opacity: 0.15;
     pointer-events: none;
 }
 .topology-container-wrapper[data-flow="zt"] #node-ziti-controller,
 .topology-container-wrapper[data-flow="zt"] #node-zt-app-local,
+.topology-container-wrapper[data-flow="zt"] #node-zt-python-app,
 .topology-container-wrapper[data-flow="zt"] .topo-overlay-cloud,
 .topology-container-wrapper[data-flow="zt"] .topo-sub-node {
     border-color: rgba(192, 132, 252, 0.45);
@@ -1558,7 +1590,7 @@ body {
 /* Responsive adjustements */
 @media (max-width: 992px) {
     .topology-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 32px;
     }
     

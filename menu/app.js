@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Status tracking state
     let isZitiSetupLogFinished = false;
-    let isZtAppRunning = false;
+    let areZtAppsRunning = false;
     let isControllerRunning = false;
     let hasSetupFailed = false;
 
@@ -239,8 +239,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return; // let fetchLogs handle status updating during provisioning
         }
 
-        // Setup log is finished! Check if controller API and ZT App are running
-        if (!isZtAppRunning || !isControllerRunning) {
+        // Setup log is finished! Check if controller API and both OpenZiti apps are running
+        if (!areZtAppsRunning || !isControllerRunning) {
             updateGlobalStatus('waiting', 'Starting Services');
         } else {
             updateGlobalStatus('success', 'Complete');
@@ -349,6 +349,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // (no Docker socket access — exposing the Docker API to a browser is root on the host).
     const ztContainerStatusText = document.getElementById('zt-container-status-text');
     const standardContainerStatusText = document.getElementById('standard-container-status-text');
+    const pythonContainerStatusText = document.getElementById('python-container-status-text');
+    const ztPythonContainerStatusText = document.getElementById('zt-python-container-status-text');
 
     const STATUS_PROBE_TIMEOUT_MS = 2500;
     const HEARTBEAT_MAX_AGE_SECONDS = 15;
@@ -371,8 +373,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return Boolean(response && response.ok);
     }
 
-    async function isZtAppHeartbeatFresh() {
-        const response = await probe('/status/zt-app-heartbeat.txt');
+    async function isHeartbeatFresh(url) {
+        const response = await probe(url);
         if (!response || !response.ok) return false;
         const epochSeconds = parseInt((await response.text()).trim(), 10);
         if (Number.isNaN(epochSeconds)) return false;
@@ -409,11 +411,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function pollServiceStatus() {
-        const [dnsRunning, ctrlRunning, appRunning, ztRunning] = await Promise.all([
+        const [dnsRunning, ctrlRunning, appRunning, pythonRunning, ztRunning, ztPythonRunning] = await Promise.all([
             isHttpHealthy('/api/dns-status'),
             isHttpHealthy('/edge/client/v1/version'),
             isHttpHealthy('/api/app-status'),
-            isZtAppHeartbeatFresh()
+            isHttpHealthy('/api/python-app-status'),
+            isHeartbeatFresh('/status/zt-app-heartbeat.txt'),
+            isHeartbeatFresh('/status/zt-python-hello-world-heartbeat.txt')
         ]);
 
         updateTopologyNodeStatus('node-dns-server', 'dns-status-dot', dnsRunning ? 'online' : 'offline');
@@ -425,10 +429,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updateTopologyNodeStatus('node-app-local', 'app-status-dot', appRunning ? 'online' : 'offline');
         renderContainerStatus(standardContainerStatusText, appRunning);
+        updateTopologyNodeStatus('node-python-app', 'pyapp-status-dot', pythonRunning ? 'online' : 'offline');
+        renderContainerStatus(pythonContainerStatusText, pythonRunning);
 
-        isZtAppRunning = ztRunning;
+        areZtAppsRunning = ztRunning && ztPythonRunning;
         updateTopologyNodeStatus('node-zt-app-local', 'ztapp-status-dot', ztRunning ? 'online' : 'offline');
         renderContainerStatus(ztContainerStatusText, ztRunning);
+        updateTopologyNodeStatus('node-zt-python-app', 'ztpyapp-status-dot', ztPythonRunning ? 'online' : 'offline');
+        renderContainerStatus(ztPythonContainerStatusText, ztPythonRunning);
 
         renderSetupStatus();
         updateOverallStatus();
@@ -436,38 +444,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Zero-Trust client access check via browser fetch to intercept hostname
     const ztClientStatusText = document.getElementById('zt-client-status-text');
+    const ztPythonClientStatusText = document.getElementById('zt-python-client-status-text');
     const ztClientTopoStatusDot = document.getElementById('zt-client-topo-status-dot');
     const ztClientTopoStatusVal = document.getElementById('zt-client-topo-status-val');
     const subnodeZitiClient = document.getElementById('subnode-ziti-client');
 
-    async function checkZtClientAccess() {
-        let timeoutId;
+    // Resolves to true when this browser reaches the address through OpenZiti
+    async function isOverlayReachable(url) {
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 2000);
         try {
-            const controller = new AbortController();
-            timeoutId = window.setTimeout(() => controller.abort(), 2000);
-            
-            // Try fetching the ZT app hello endpoint over the overlay network
             // mode: 'no-cors' sends the request without triggering CORS preflight errors
-            await fetch('http://zt-app-local:8080/hello', {
-                method: 'HEAD',
-                mode: 'no-cors',
-                cache: 'no-store',
-                signal: controller.signal
-            });
-            window.clearTimeout(timeoutId);
-            updateZtClientStatus(true);
+            await fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+            return true;
         } catch (error) {
+            return false;
+        } finally {
             window.clearTimeout(timeoutId);
-            updateZtClientStatus(false);
         }
+    }
+
+    async function checkZtClientAccess() {
+        const [javaReachable, pythonReachable] = await Promise.all([
+            isOverlayReachable('http://zt-app-local:8080/hello'),
+            isOverlayReachable('http://zt-python-hello-world-local:8080/hello')
+        ]);
+        renderClientAccess(ztClientStatusText, javaReachable);
+        renderClientAccess(ztPythonClientStatusText, pythonReachable);
+        // Both apps use the same client identity, so reaching either one proves it is enrolled.
+        updateZtClientStatus(javaReachable || pythonReachable);
+    }
+
+    function renderClientAccess(element, isReachable) {
+        if (!element) return;
+        element.innerHTML = isReachable
+            ? '<span class="status-indicator indicator-running"></span>ENROLLED &amp; SECURED'
+            : '<span class="status-indicator indicator-offline"></span>NOT ENROLLED';
+        element.className = `stat-val font-mono ${isReachable ? 'text-running' : 'text-offline'}`;
     }
 
     function updateZtClientStatus(isEnrolled) {
         if (isEnrolled) {
-            if (ztClientStatusText) {
-                ztClientStatusText.innerHTML = '<span class="status-indicator indicator-running"></span>ENROLLED &amp; SECURED';
-                ztClientStatusText.className = 'stat-val font-mono text-running';
-            }
             if (ztClientTopoStatusDot) {
                 ztClientTopoStatusDot.className = 'topo-sub-status-dot online';
             }
@@ -480,10 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 subnodeZitiClient.style.background = 'rgba(16, 185, 129, 0.05)';
             }
         } else {
-            if (ztClientStatusText) {
-                ztClientStatusText.innerHTML = '<span class="status-indicator indicator-offline"></span>NOT ENROLLED';
-                ztClientStatusText.className = 'stat-val font-mono text-offline';
-            }
             if (ztClientTopoStatusDot) {
                 ztClientTopoStatusDot.className = 'topo-sub-status-dot offline';
             }
@@ -571,8 +584,10 @@ document.addEventListener('DOMContentLoaded', () => {
             { id: 'path-dns', start: 'port-browser-out', end: 'port-dns-in', type: 'bezier-h' },
             { id: 'path-std-1', start: 'port-browser-out', end: 'port-nginx-in', type: 'bezier-h' },
             { id: 'path-std-2', start: 'port-nginx-out-std', end: 'port-app-in', type: 'bezier-h' },
+            { id: 'path-std-3', start: 'port-browser-out', end: 'port-pyapp-in', type: 'bezier-h' },
             { id: 'path-zt-1', start: 'port-client-out', end: 'port-overlay-in', type: 'bezier-h' },
             { id: 'path-zt-2', start: 'port-overlay-out', end: 'port-ztapp-in', type: 'bezier-h' },
+            { id: 'path-zt-3', start: 'port-overlay-out', end: 'port-ztpyapp-in', type: 'bezier-h' },
             { id: 'path-setup', start: 'port-setup-out', end: 'port-ctrl-setup-in', type: 'bezier-v' }
         ];
 

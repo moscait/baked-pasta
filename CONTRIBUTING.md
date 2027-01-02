@@ -18,16 +18,15 @@ problems go through the private process in [SECURITY.md](SECURITY.md), never a p
 |---|---|
 | `docker-compose.yaml`, `menu/` | Configuration 1: the all-local sandbox |
 | `deploy-ziti.sh`, `infrastructure/` | Configuration 2: routable infrastructure (Ansible, compose template, nginx, OpenTofu) |
-| `app/`, `zt-app/` | Demo applications (Spring Boot; `zt-app` embeds the OpenZiti Java SDK) |
-| `python-hello-world/`, `zt-python-hello-world/` | Parallel Python hello-world pair (Flask + Waitress; `zt-python-hello-world` adds only the OpenZiti Python SDK) |
+| `apps/` | Example apps in pairs: the same hello world without OpenZiti (`java-hello-world`, `python-hello-world`) and with it (`zt-java-hello-world`, `zt-python-hello-world`). Change both apps of a pair together, so that comparing them shows only what OpenZiti adds |
 | `mcp/` | Optional OpenZiti MCP server for AI clients, for either configuration |
 | `scripts/` | Admin Console fetch/build, logo and diagram generators, console demo recorder |
 | `docs/DECISIONS.md` | Decision log: why things are the way they are. Add an entry when you make a choice a future reader would have to rediscover |
 
 ## Development setup
 
-Set up your system as described in [REQUIREMENTS.md](REQUIREMENTS.md). For the demo apps you need Java 25
-(`app/`) and Java 21 or later (`zt-app/`); the Maven wrapper downloads Maven itself.
+Set up your system as described in [REQUIREMENTS.md](REQUIREMENTS.md). For the Java example
+apps you need Java 21 or later (the Maven wrapper downloads Maven itself), and for the Python ones Python 3.
 
 ```bash
 make sandbox-up          # fetches the Admin Console, generates .env, starts the sandbox
@@ -44,12 +43,11 @@ source. See [infrastructure/README.md](infrastructure/README.md#-updating-or-cus
 CI runs the same checks (`.github/workflows/ci.yml`):
 
 ```bash
-(cd app && ./mvnw verify)
-(cd zt-app && ./mvnw verify)
+(cd apps/java-hello-world && ./mvnw verify)
+(cd apps/zt-java-hello-world && ./mvnw verify)
 make python-test
 shellcheck -S warning deploy-ziti.sh infrastructure/deploy.sh scripts/*.sh scripts/console-demo/*.sh mcp/*.sh
 OPENZITI_ADMIN_PASSWORD=x docker compose config --quiet
-OPENZITI_ADMIN_PASSWORD=x docker compose -f docker-compose.yaml -f docker-compose.python.yaml config --quiet
 python3 scripts/diagrams/build_diagrams.py && git diff --exit-code assets/diagrams/
 ```
 
@@ -77,8 +75,9 @@ Pushes to `main` publish `:main` and `:sha-<commit>`. To cut a versioned release
 
 1. Tag the commit: `git tag -a v1.2.3 -m "v1.2.3" && git push origin v1.2.3`. This publishes
    `:1.2.3` and `:1.2`.
-2. Point `docker-compose.yaml` at the new tag (`ghcr.io/moscait/baked-pasta-demo-app:1.2.3`, and
-   the same for `baked-pasta-demo-zt-app`) in a follow-up pull request.
+2. Point the four example apps in `docker-compose.yaml` at the new tag
+   (`image: ghcr.io/moscait/baked-pasta-demo-<directory name>:1.2.3`) in a follow-up pull request. An app
+   without an `image:` line is built on the user's computer.
 
 ## License
 

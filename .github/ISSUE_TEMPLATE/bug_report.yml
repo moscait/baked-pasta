@@ -14,7 +14,7 @@ body:
       options:
         - "Configuration 1: all-local sandbox"
         - "Configuration 2: routable infrastructure"
-        - Demo apps (app / zt-app)
+        - Example apps (apps/)
         - OpenTofu (Cloudflare or Oracle Cloud)
         - Other
     validations:

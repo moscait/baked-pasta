@@ -38,6 +38,7 @@ holds.
 | [D-17](#d-17-the-admin-console-is-selectable-zac-or-bpc) | The admin console is selectable: ZAC or BPC | Accepted |
 | [D-18](#d-18-the-openziti-mcp-server-is-an-add-on-started-per-session) | The OpenZiti MCP server is an add-on, started per session | Accepted |
 | [D-19](#d-19-run-quickstart-from-the-ziti-controller-image) | Run quickstart from the `ziti-controller` image | Accepted |
+| [D-20](#d-20-example-apps-come-in-matched-pairs) | Example apps come in matched pairs | Accepted |
 
 ---
 
@@ -204,7 +205,7 @@ could not talk to the 2.0.8 controller ("No enum constant ... OIDC_AUTH_WITH_CSR
 dark-service demo never started. The `ziti-springboot` adapter targets Tomcat 10. Spring Boot 4
 ships Tomcat 11, which removed `AbstractHttp11JsseProtocol`, so the adapter cannot load.
 
-**Decision.** Move to Spring Boot 4.1 (matching `app/`). Replace `ziti-springboot` with
+**Decision.** Move to Spring Boot 4.1. Replace `ziti-springboot` with
 `ZitiServiceBridge`: a small component that binds the Ziti service with the core SDK and forwards
 each overlay connection to Tomcat. Tomcat listens on `127.0.0.1` only, so the app is reachable
 only through the overlay.
@@ -227,7 +228,7 @@ and delete the bridge.
 downgrades Kotlin to the version Boot manages (2.3.21 in Boot 4.1.2). With SDK 0.35.0 that failed
 at runtime with `ClassNotFoundException: kotlin.coroutines.jvm.internal.SpillingKt`.
 
-**Decision.** `zt-app/pom.xml` sets `kotlin.version` and `kotlin-coroutines.version` to the
+**Decision.** `apps/zt-java-hello-world/pom.xml` sets `kotlin.version` and `kotlin-coroutines.version` to the
 versions in the SDK's own pom. For SDK 0.36.0 those are Kotlin 2.4.21 and coroutines 1.11.0.
 
 **Consequences.** Every SDK bump must check its pom and update these properties. Dependabot does
@@ -244,15 +245,15 @@ shades its Kotlin runtime.
 release. zt-app also built with a `maven:*-amazoncorretto-21` image, whose tag scheme Dependabot
 misread (it proposed `3-amazoncorretto-24`).
 
-**Decision.** `app` runs on Java 25 and `zt-app` on Java 21, both LTS, and each image matches the
-pom's `java.version`. Both Dockerfiles build on Eclipse Temurin JDK images with the project's
+**Decision.** Both Java apps run on Java 21, an LTS release, and each image matches the pom's
+`java.version`. Both Dockerfiles build on Eclipse Temurin JDK images with the project's
 Maven wrapper, so images build with the same Maven version as CI. Dependabot ignores major
 Temurin updates, so it still proposes security patches.
 
 **Consequences.** Moving to another LTS is a deliberate change to the pom, the Dockerfile and CI's
 `setup-java` together.
 
-**Revisit when** zt-app has a reason to move to Java 25 (nothing blocks it; it was not needed), or
+**Revisit when** the Java apps have a reason to move to Java 25 (nothing blocks it; it was not needed), or
 the next LTS (Java 29, expected September 2027) is out.
 
 ## D-11: Stay on the Cloudflare OpenTofu provider v4
@@ -502,3 +503,26 @@ bootstrap, the data layout and the upgrade path.
 
 **Revisit when** OpenZiti removes or changes `ziti edge quickstart`, or when a deployment needs more
 than one controller or router.
+
+## D-20: Example apps come in matched pairs
+
+*Status: Accepted 2027-01-02.*
+
+**Context.** The plain Java example was a Vaadin task list and the OpenZiti one a Spring Boot hello
+world, so comparing them showed two different programs. The Python examples were one app in two
+versions, where a `diff` shows how little OpenZiti adds.
+
+**Decision.** Each language has one hello world in two versions, `apps/<language>-hello-world` and
+`apps/zt-<language>-hello-world`. They differ only in what OpenZiti needs. The Vaadin task list was
+removed; it remains in the git history and as the published `baked-pasta-demo-app` images. All four
+apps start with the sandbox and appear on the menu page.
+
+The Java apps keep their service names (`app`, `zt-app`), addresses (`app.local`, `zt-app-local`) and
+OpenZiti names (`zt-app-secure-ui`), so existing hosts files, compose overrides and enrolled clients
+keep working. The plain Python app is published on `127.0.0.1:8081`, so it needs no hosts entry.
+
+**Consequences.** A change to one app of a pair belongs in the other too. The Java pair differs by
+more code than the Python pair, because the Java SDK has no Spring Boot 4 integration (see D-08).
+
+**Revisit when** an OpenZiti integration for Spring Boot 4 makes the Java bridge unnecessary, or a
+third language is added.

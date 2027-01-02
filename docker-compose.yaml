@@ -101,7 +101,7 @@ services:
 
         mkdir -p /persistent/config /persistent/status
         chmod 755 /persistent/config
-        # Allow non-root zt-app (uid 1001) to write its liveness heartbeat into /persistent/status
+        # Allow the non-root OpenZiti apps (uid 1001) to write their liveness heartbeats into /persistent/status
         chmod 1777 /persistent/status
 
         # Immediately generate self-signed certificate for zt.local to be used by Nginx proxy
@@ -229,6 +229,35 @@ services:
             echo "Service edge router policy 'app-service-router-policy' already exists."
           fi
 
+          # The Python app gets its own service, identity and policies.
+          PY=zt-python-hello-world
+          echo "Checking $$PY service, identity and policies..."
+          if ! ziti edge list configs "name = \"$$PY-intercept\"" --csv | grep -q "$$PY-intercept"; then
+            # Also clears an identity left over from a controller database that was reset
+            rm -f "/persistent/config/$$PY-identity.json" "/persistent/config/$$PY-identity.jwt"
+            ziti edge create config "$$PY-intercept" intercept.v1 '{"addresses":["zt-python-hello-world.local","zt-python-hello-world-local"],"protocols":["tcp"],"portRanges":[{"low":8080,"high":8080}]}'
+          fi
+          if ! ziti edge list services "name = \"$$PY\"" --csv | grep -q "$$PY"; then
+            ziti edge create service "$$PY" --configs "$$PY-intercept"
+          fi
+          if [ ! -f "/persistent/config/$$PY-identity.json" ]; then
+            if ziti edge list identities "name = \"$$PY\"" --csv | grep -q "$$PY"; then
+              ziti edge delete identity "$$PY"
+            fi
+            ziti edge create identity "$$PY" -o "/persistent/config/$$PY-identity.jwt" -a "$$PY-identities"
+            ziti edge enroll "/persistent/config/$$PY-identity.jwt" -o "/persistent/config/$$PY-identity.json"
+            rm -f "/persistent/config/$$PY-identity.jwt"
+          fi
+          # Readable by gid 2171 (the OpenZiti apps) but not by the menu (gid 101)
+          chgrp 2171 "/persistent/config/$$PY-identity.json"
+          chmod 640 "/persistent/config/$$PY-identity.json"
+          if ! ziti edge list service-policies "name = \"$$PY-bind\"" --csv | grep -q "$$PY-bind"; then
+            ziti edge create service-policy "$$PY-bind" Bind --service-roles "@$$PY" --identity-roles "#$$PY-identities"
+          fi
+          if ! ziti edge list service-policies "name = \"$$PY-dial\"" --csv | grep -q "$$PY-dial"; then
+            ziti edge create service-policy "$$PY-dial" Dial --service-roles "@$$PY" --identity-roles "#zt-host-client-identities"
+          fi
+
           # The static Admin Console (ZAC or BPC web) in menu/zac is downloaded and sha256-verified on
           # the host by scripts/fetch-console.sh. The Vaadin edition runs as its own container instead.
           if [ "$$CONSOLE_TYPE" != "bpc-vaadin" ] && [ ! -f /workspace/menu/zac/index.html ]; then
@@ -244,13 +273,13 @@ services:
     depends_on:
       - ziti-controller
 
+  # The example apps come in pairs: the same hello world without and with OpenZiti, in Java and Python.
+  # The Java services keep the names app and zt-app, because hosts files, override files and enrolled
+  # clients already use them.
   app:
-    # Published by .github/workflows/docker-publish.yml. If the registry image can't be pulled,
-    # compose builds it locally from source (force a rebuild with: docker compose up -d --build).
-    image: ghcr.io/moscait/baked-pasta-demo-app:1.0.3
-    build: ./app
+    build: ./apps/java-hello-world
     container_name: app.local
-    user: "100:101"
+    user: "1001:1001"
     security_opt:
       - no-new-privileges:true
     # No published port: http://app.local:8080 reaches this container through the menu container.
@@ -263,7 +292,7 @@ services:
     # Published by .github/workflows/docker-publish.yml. If the registry image can't be pulled,
     # compose builds it locally from source (force a rebuild with: docker compose up -d --build).
     image: ghcr.io/moscait/baked-pasta-demo-zt-app:1.0.3
-    build: ./zt-app
+    build: ./apps/zt-java-hello-world
     container_name: zt-app.local
     # Runs rootless as uid 1001 with gid 2171 (so it can read 0640 zt-app-identity.json)
     user: "1001:2171"
@@ -310,6 +339,55 @@ services:
       - ZITI_IDENTITY_FILE=/persistent/config/zt-app-identity.json
       - ZITI_ID=/persistent/config/zt-app-identity.json
       - ZITI_SERVICE_NAME=zt-app-secure-ui
+    volumes:
+      - ziti-sandbox-runtime:/persistent
+    depends_on:
+      ziti-controller:
+        condition: service_started
+      ziti-setup:
+        condition: service_completed_successfully
+
+  python-hello-world:
+    build: ./apps/python-hello-world
+    container_name: python-hello-world.local
+    user: "1001:1001"
+    security_opt:
+      - no-new-privileges:true
+    # Published directly, so it needs no hosts file entry.
+    ports:
+      - "${SANDBOX_BIND_ADDR:-127.0.0.1}:8081:8080"
+    depends_on:
+      - dns-server
+
+  zt-python-hello-world:
+    build: ./apps/zt-python-hello-world
+    container_name: zt-python-hello-world.local
+    # Runs rootless as uid 1001 with gid 2171 (so it can read its 0640 identity file)
+    user: "1001:2171"
+    security_opt:
+      - no-new-privileges:true
+    # No published port: reachable only over OpenZiti, at http://zt-python-hello-world-local:8080
+    entrypoint:
+      - sh
+      - -c
+      - |
+        python app.py &
+        APP_PID=$$!
+
+        # Heartbeat for the menu page while the app is alive
+        (
+          sleep 5
+          while kill -0 $$APP_PID 2>/dev/null; do
+            date +%s > /persistent/status/zt-python-hello-world-heartbeat.txt 2>/dev/null
+            sleep 2
+          done
+          rm -f /persistent/status/zt-python-hello-world-heartbeat.txt
+        ) &
+
+        wait $$APP_PID
+    environment:
+      - ZITI_IDENTITY_FILE=/persistent/config/zt-python-hello-world-identity.json
+      - ZITI_SERVICE_NAME=zt-python-hello-world
     volumes:
       - ziti-sandbox-runtime:/persistent
     depends_on:
