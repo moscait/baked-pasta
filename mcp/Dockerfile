@@ -28,7 +28,7 @@ ENTRYPOINT ["sh", "/entrypoint.sh"]
 
 # inspector: the official MCP Inspector plus the server above. The Inspector starts stdio servers
 # itself, so the server has to be inside the same container.
-FROM ghcr.io/modelcontextprotocol/inspector:2.21.0@sha256:52d8b90533b0eaf18ab73332d75556f325a578c4b97264114e13a66672e929dc AS inspector
+FROM ghcr.io/modelcontextprotocol/inspector:2.22.0@sha256:1ebb9d7be3078e5c752894428ff8b83bcf5861b485ef0fe738f56ddc9b280d9d AS inspector
 COPY --from=server /usr/local/bin/ziti-mcp-server /usr/local/bin/ziti-mcp-server
 COPY entrypoint.sh /entrypoint.sh
 COPY inspector.json /inspector.json
