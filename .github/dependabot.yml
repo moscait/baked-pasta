@@ -22,8 +22,10 @@ updates:
     ignore:
       # The Java apps stay on a Java LTS line (21) and match their pom's
       # java.version; moving to another LTS is a deliberate change, not an image bump.
+      # Listed by version too, because Dependabot proposed Java 24 despite the major rule.
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
+        versions: [">= 22"]
 
   - package-ecosystem: docker-compose
     directories:

@@ -248,7 +248,8 @@ misread (it proposed `3-amazoncorretto-24`).
 **Decision.** Both Java apps run on Java 21, an LTS release, and each image matches the pom's
 `java.version`. Both Dockerfiles build on Eclipse Temurin JDK images with the project's
 Maven wrapper, so images build with the same Maven version as CI. Dependabot ignores major
-Temurin updates, so it still proposes security patches.
+Temurin updates and Java 22 or later by version (it proposed Java 24 despite the major rule), so
+it still proposes security patches.
 
 **Consequences.** Moving to another LTS is a deliberate change to the pom, the Dockerfile and CI's
 `setup-java` together.

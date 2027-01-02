@@ -146,7 +146,7 @@ Then open <http://menu.local:8080>.
 
 | Task | Extra tools |
 | :--- | :--- |
-| Build the example apps outside containers | Java 21 or later for the Java apps (Maven comes with the repository); Python 3.13 for the Python apps. |
+| Build the example apps outside containers | Java 21 or later for the Java apps (Maven comes with the repository); Python 3.15 for the Python apps. |
 | Build the Admin Console from source | Git and Node.js 18 or later, with `npm` |
 | Run Ansible yourself against a remote host | Ansible. `deploy-ziti.sh --ssh` doesn't need it on your computer. |
 | Create an Oracle Cloud host | OCI CLI, and OpenTofu or Terraform 1.6 or later ([details](infrastructure/oracle-cloud/README.md#-prerequisites)) |
