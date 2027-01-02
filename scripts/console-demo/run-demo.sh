@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-QUICKSTART=docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
+CONTROLLER=docker.io/openziti/ziti-controller:2.0.9@sha256:279db01cf8fdc252a9fbe1d91bf3bb9fde329c59ab2ab71792055beebb356969
 NGINX=docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
 # Use docker if it is installed, otherwise podman. A "docker" command that is really Podman (the
@@ -72,8 +72,8 @@ if [ "$KEEP" = 1 ]; then echo "admin password: $DEMO_ADMIN_PW"; fi
 echo "Starting the demo controller and console..."
 docker rm -f zdemo-ctrl zdemo-web >/dev/null 2>&1 || true
 docker network create zdemo >/dev/null 2>&1 || true
-docker run -d --name zdemo-ctrl --network zdemo -e ZITI_PWD="$DEMO_ADMIN_PW" --entrypoint bash "$QUICKSTART" -c \
-  'exec /var/openziti/ziti-bin/ziti edge quickstart --home /persistent --instance-id instance-1 --ctrl-address zdemo-ctrl --router-address zdemo-ctrl --username admin --password "$ZITI_PWD"' >/dev/null
+docker run -d --name zdemo-ctrl --network zdemo -e ZITI_PWD="$DEMO_ADMIN_PW" --entrypoint bash "$CONTROLLER" -c \
+  'exec ziti edge quickstart --home /ziti-controller --instance-id instance-1 --ctrl-address zdemo-ctrl --router-address zdemo-ctrl --username admin --password "$ZITI_PWD"' >/dev/null
 docker run -d --name zdemo-web --network zdemo -p 127.0.0.1:8099:8080 \
   -v "$CONSOLE":/usr/share/nginx/html:ro -v "$HERE/nginx.conf":/etc/nginx/conf.d/default.conf:ro "$NGINX" >/dev/null
 

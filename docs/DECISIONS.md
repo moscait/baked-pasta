@@ -37,6 +37,7 @@ holds.
 | [D-16](#d-16-publish-with-a-fresh-repository-and-a-single-initial-commit) | Publish with a fresh repository and a single initial commit | Accepted |
 | [D-17](#d-17-the-admin-console-is-selectable-zac-or-bpc) | The admin console is selectable: ZAC or BPC | Accepted |
 | [D-18](#d-18-the-openziti-mcp-server-is-an-add-on-started-per-session) | The OpenZiti MCP server is an add-on, started per session | Accepted |
+| [D-19](#d-19-run-quickstart-from-the-ziti-controller-image) | Run quickstart from the `ziti-controller` image | Accepted |
 
 ---
 
@@ -475,3 +476,29 @@ is also named in `mcp/ziti-mcp.sh` and `mcp/README.md` for use with `npx`.
 
 **Revisit when** the MCP server gains an HTTP transport or an official image, when its `--read-only`
 mode masks tokens itself, or when people without SSH access need it.
+
+## D-19: Run quickstart from the ziti-controller image
+
+*Status: Accepted 2027-01-02.*
+
+**Context.** Both configurations used the `openziti/quickstart` image. It is built separately from
+OpenZiti's releases and lags behind them: 2.0.8 got an image 12 days after its release, and 2.0.9,
+which fixes two security advisories, had none after six weeks. The `ziti-controller` image is
+published with each release.
+
+**Decision.** Use the `openziti/ziti-controller` image, but still start it with `ziti edge quickstart`.
+The command is part of the `ziti` binary, so it is always the same version as the release. The image
+has the same user (uid 2171) and the tools the startup scripts need.
+
+The image has no `/persistent` directory, so Docker would create new volumes owned by root. The
+containers that create a volume therefore mount it at `/ziti-controller` as well: that directory is
+empty and belongs to uid 2171, and Docker copies its owner to a new volume.
+
+**Considered.** `openziti/ziti-cli` is smaller, but it has no `openssl`, which the sandbox setup uses.
+Running separate controller and router containers is closer to production, but changes the
+bootstrap, the data layout and the upgrade path.
+
+**Consequences.** The pin can follow OpenZiti releases directly. Existing 2.0.8 volumes keep working.
+
+**Revisit when** OpenZiti removes or changes `ziti edge quickstart`, or when a deployment needs more
+than one controller or router.

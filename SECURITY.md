@@ -32,7 +32,7 @@ Only the latest commit on `main` is supported. There are no backported fixes.
 
 ## Deployment expectations
 
-Both configurations run OpenZiti's single-node `quickstart` image with an automatically generated
+Both configurations run OpenZiti's single-node `quickstart` command with an automatically generated
 PKI. They are meant for demos, evaluation and small self-hosted use, not highly available
 production. Reports about that design choice itself are not vulnerabilities, but reports about
 ways the defaults are weaker than this documentation claims are very welcome.

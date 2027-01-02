@@ -10,7 +10,7 @@ Everything ziti needs, layered and baked: zero-trust architecture and demo envir
 > **New to OpenZiti?** Read **[Why Use OpenZiti?](docs/WHY-OPENZITI.md)** or present it live in your browser with the **[interactive slide show](https://moscait.github.io/baked-pasta/docs/why-openziti-slides.html)** (also works offline from [`docs/why-openziti-slides.html`](docs/why-openziti-slides.html)).
 
 > [!NOTE]
-> Both configurations run OpenZiti's `quickstart` container image, which bundles a single controller and edge router with an automatically generated PKI. This project is intended for demos, evaluation and small self-hosted use. It is not a highly available production deployment.
+> Both configurations run OpenZiti's `ziti edge quickstart` command, which bundles a single controller and edge router with an automatically generated PKI. This project is intended for demos, evaluation and small self-hosted use. It is not a highly available production deployment.
 
 Note: This is an independent community project, not affiliated with the OpenZiti project. 
 

@@ -196,7 +196,7 @@
   ansible.builtin.command:
     cmd: "{{ container_engine }} pull {{ item }}"
   loop: >-
-    {{ [ziti_quickstart_image, nginx_image]
+    {{ [ziti_controller_image, nginx_image]
        + ([cloudflared_image] if (console_over_cloudflare | bool) else [])
        + ([ziti_host_image] if (console_over_ziti | bool) else [])
        + ([bpc_vaadin_image] if console_type == 'bpc-vaadin' else [])
