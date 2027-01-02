@@ -207,7 +207,7 @@ Both configurations can serve any of three admin consoles, at the same URLs:
 | | **ZAC** (default) | **BPC** | **BPC Vaadin** |
 | :--- | :--- | :--- | :--- |
 | **What** | [OpenZiti Admin Console](https://github.com/openziti/ziti-console) | Baked Pasta Console: a ZAC-compatible console built around the Access Canvas, guided service wizards and staged changes you review before applying | The server-side edition of BPC ([how it differs](https://github.com/moscait/baked-pasta-console/blob/main/EDITIONS.md)): the console's server makes every controller call, so no controller token reaches the browser and the management API is never proxied to it |
-| **Build** | Sandbox: stock 4.8.0. Routable infrastructure: 4.8.1 with the Access Canvas view (see `NOTICE`) | [Release 0.2.3](https://github.com/moscait/baked-pasta-console/releases/tag/v0.2.3), served in both configurations | Container image `ghcr.io/moscait/baked-pasta-console-vaadin` 0.2.3 (`vaadin-v0.2.3`), multi-arch |
+| **Build** | Sandbox: stock 4.9.1. Routable infrastructure: 4.8.1 with the Access Canvas view (see `NOTICE`) | [Release 0.2.3](https://github.com/moscait/baked-pasta-console/releases/tag/v0.2.3), served in both configurations | Container image `ghcr.io/moscait/baked-pasta-console-vaadin` 0.2.3 (`vaadin-v0.2.3`), multi-arch |
 | **Source** | Pinned release, downloaded and SHA-256-verified | Pinned release, downloaded and SHA-256-verified | Pinned by image digest |
 
 Select BPC with `CONSOLE=bpc` (make) or `--console bpc` (scripts), or the Vaadin edition with `bpc-vaadin`:

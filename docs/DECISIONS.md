@@ -108,7 +108,7 @@ git bloats every clone and can't be reviewed.
 **Decision.** `scripts/fetch-console.sh` downloads a pinned zip and verifies its SHA-256 before
 installing it:
 
-- Sandbox (`menu/zac/`): upstream `ziti-console` release `app-ziti-console-v4.8.0`.
+- Sandbox (`menu/zac/`): upstream `ziti-console` release `app-ziti-console-v4.9.1`.
 - Deployments (`infrastructure/console/`): the Access Canvas build `4.8.1-access-canvas-35f72f9`,
   published as a release asset of this repository (tag `console-4.8.1-access-canvas-35f72f9`).
 
