@@ -22,9 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - app: app
-            java: '25'
-          - app: zt-app
+          - app: java-hello-world
+            java: '21'
+          - app: zt-java-hello-world
             java: '21'
     steps:
       - name: Checkout repository
@@ -38,7 +38,7 @@ jobs:
           cache: maven
 
       - name: Build and test
-        working-directory: ${{ matrix.app }}
+        working-directory: apps/${{ matrix.app }}
         run: ./mvnw -B --no-transfer-progress verify
 
   test-python:
@@ -59,10 +59,10 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: ${{ matrix.app }}/requirements-dev.txt
+          cache-dependency-path: apps/${{ matrix.app }}/requirements-dev.txt
 
       - name: Install dependencies and test
-        working-directory: ${{ matrix.app }}
+        working-directory: apps/${{ matrix.app }}
         run: |
           python -m pip install -r requirements-dev.txt
           pytest
@@ -87,7 +87,6 @@ jobs:
           CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder-token
         run: |
           docker compose -f docker-compose.yaml config --quiet
-          docker compose -f docker-compose.yaml -f docker-compose.python.yaml config --quiet
           docker compose -f infrastructure/docker-compose.cloudflare.yaml config --quiet
 
       - name: Diagrams match their generator
@@ -115,9 +114,14 @@ jobs:
           make sandbox-up CONTAINER_ENGINE=docker
           check() { curl -ksSf --retry 20 --retry-delay 2 --retry-all-errors -o /dev/null --resolve "$1:$2:127.0.0.1" "$3"; }
           check menu.local 8080 http://menu.local:8080/
-          check app.local 8080 http://app.local:8080/
+          check app.local 8080 http://app.local:8080/hello
+          check 127.0.0.1 8081 http://127.0.0.1:8081/hello
           check zt.local 8443 https://zt.local:8443/zac/
           timeout 120 sh -c 'until docker logs zt-app.local 2>&1 | grep -q "Bound OpenZiti service"; do sleep 2; done'
+          # The menu page reads these to show whether the OpenZiti apps are running.
+          check menu.local 8080 http://menu.local:8080/status/zt-app-heartbeat.txt
+          check menu.local 8080 http://menu.local:8080/status/zt-python-hello-world-heartbeat.txt
+          check menu.local 8080 http://menu.local:8080/api/python-app-status
 
       # Without the console and Cloudflare Tunnel, which need a real token.
       - name: Start the infrastructure controller
@@ -137,6 +141,6 @@ jobs:
         if: failure()
         run: |
           docker ps -a
-          for c in ziti-controller.local ziti-setup zt-app.local menu.local; do
+          for c in ziti-controller.local ziti-setup app.local zt-app.local python-hello-world.local zt-python-hello-world.local menu.local; do
             echo "== $c"; docker logs --tail 40 "$c" 2>&1 || true
           done

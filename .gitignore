@@ -58,8 +58,7 @@ repomix-output*
 *.key
 *.jwt
 *-identity.json
-zt-app/HelloZiti-host.json
-zt-python-hello-world/HelloZiti-host.json
+apps/*/HelloZiti-host.json
 .deploy-secrets
 # PEM keys/certs (OCI API keys are .pem), keystores and SSH keys
 *.pem

@@ -1,19 +1,17 @@
 # ==============================================================================
 # Top-Level Makefile for Baked Pasta: Demo Apps & Zero-Trust Infrastructure
 # ==============================================================================
-# This Makefile automatically discovers subdirectories containing maven projects
-# (by looking for 'pom.xml') and provides targets to build Maven projects and
-# their corresponding Docker images, run the local sandbox, or deploy the
+# This Makefile automatically discovers the example apps in apps/ (Maven projects by
+# their 'pom.xml', Python projects by their 'requirements.txt') and provides targets
+# to build and test them and their Docker images, run the local sandbox, or deploy the
 # routable OpenZiti Zero-Trust Infrastructure.
 
-# Detect all Maven apps (directories containing a pom.xml)
-APP_DIRS := $(dir $(wildcard */pom.xml))
-APPS     := $(patsubst %/,%,$(APP_DIRS))
+# Detect all Maven apps (directories in apps/ containing a pom.xml)
+APPS := $(patsubst apps/%/pom.xml,%,$(wildcard apps/*/pom.xml))
 
-# Detect all Python apps (directories containing a requirements.txt)
-PYTHON_APP_DIRS := $(dir $(wildcard */requirements.txt))
-PYTHON_APPS     := $(patsubst %/,%,$(PYTHON_APP_DIRS))
-PYTHON          ?= python3
+# Detect all Python apps (directories in apps/ containing a requirements.txt)
+PYTHON_APPS := $(patsubst apps/%/requirements.txt,%,$(wildcard apps/*/requirements.txt))
+PYTHON      ?= python3
 
 # Options passed to maven build. Can be overridden from command line.
 # Example: make maven-build MVN_FLAGS="" (to run tests)
@@ -70,29 +68,29 @@ clean: $(addprefix clean-,$(APPS)) $(addprefix clean-,$(PYTHON_APPS))
 define APP_RULES
 .PHONY: maven-build-$(1)
 maven-build-$(1):
-	@echo "==> Building Maven project in directory: $(1)..."
-	@if [ -f $(1)/mvnw ]; then \
-		cd $(1) && ./mvnw clean package $$(MVN_FLAGS); \
+	@echo "==> Building Maven project in directory: apps/$(1)..."
+	@if [ -f apps/$(1)/mvnw ]; then \
+		cd apps/$(1) && ./mvnw clean package $$(MVN_FLAGS); \
 	else \
-		cd $(1) && mvn clean package $$(MVN_FLAGS); \
+		cd apps/$(1) && mvn clean package $$(MVN_FLAGS); \
 	fi
 
 .PHONY: docker-build-$(1)
 docker-build-$(1): check-engine maven-build-$(1)
 	@echo "==> Building Docker image for $(1)..."
-	@if [ -f $(1)/Dockerfile ]; then \
-		$$(CONTAINER_ENGINE) build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) $(1); \
+	@if [ -f apps/$(1)/Dockerfile ]; then \
+		$$(CONTAINER_ENGINE) build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) apps/$(1); \
 	else \
 		echo "No Dockerfile found in $(1), skipping docker build."; \
 	fi
 
 .PHONY: clean-$(1)
 clean-$(1):
-	@echo "==> Cleaning Maven project in directory: $(1)..."
-	@if [ -f $(1)/mvnw ]; then \
-		cd $(1) && ./mvnw clean; \
+	@echo "==> Cleaning Maven project in directory: apps/$(1)..."
+	@if [ -f apps/$(1)/mvnw ]; then \
+		cd apps/$(1) && ./mvnw clean; \
 	else \
-		cd $(1) && mvn clean; \
+		cd apps/$(1) && mvn clean; \
 	fi
 endef
 
@@ -103,25 +101,25 @@ $(foreach app,$(APPS),$(eval $(call APP_RULES,$(app))))
 define PYTHON_APP_RULES
 .PHONY: python-test-$(1)
 python-test-$(1):
-	@echo "==> Testing Python project in directory: $(1)..."
-	@if [ ! -x $(1)/.venv/bin/pytest ]; then \
-		$(PYTHON) -m venv $(1)/.venv && $(1)/.venv/bin/pip install -q -r $(1)/requirements-dev.txt; \
+	@echo "==> Testing Python project in directory: apps/$(1)..."
+	@if [ ! -x apps/$(1)/.venv/bin/pytest ]; then \
+		$(PYTHON) -m venv apps/$(1)/.venv && apps/$(1)/.venv/bin/pip install -q -r apps/$(1)/requirements-dev.txt; \
 	fi
-	@cd $(1) && .venv/bin/pytest
+	@cd apps/$(1) && .venv/bin/pytest
 
 .PHONY: docker-build-$(1)
 docker-build-$(1): check-engine
 	@echo "==> Building Docker image for $(1)..."
-	@if [ -f $(1)/Dockerfile ]; then \
-		$$(CONTAINER_ENGINE) build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) $(1); \
+	@if [ -f apps/$(1)/Dockerfile ]; then \
+		$$(CONTAINER_ENGINE) build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) apps/$(1); \
 	else \
 		echo "No Dockerfile found in $(1), skipping docker build."; \
 	fi
 
 .PHONY: clean-$(1)
 clean-$(1):
-	@echo "==> Cleaning Python project in directory: $(1)..."
-	@rm -rf $(1)/.venv $(1)/.pytest_cache $(1)/__pycache__ $(1)/tests/__pycache__
+	@echo "==> Cleaning Python project in directory: apps/$(1)..."
+	@rm -rf apps/$(1)/.venv apps/$(1)/.pytest_cache apps/$(1)/__pycache__ apps/$(1)/tests/__pycache__
 endef
 
 $(foreach app,$(PYTHON_APPS),$(eval $(call PYTHON_APP_RULES,$(app))))
@@ -129,7 +127,7 @@ $(foreach app,$(PYTHON_APPS),$(eval $(call PYTHON_APP_RULES,$(app))))
 # ==============================================================================
 # Mode A: Local Developer Sandbox (Full Demo Environment)
 # ==============================================================================
-.PHONY: sandbox-up sandbox-down sandbox-teardown sandbox-logs sandbox-status sandbox-python-up sandbox-python-down
+.PHONY: sandbox-up sandbox-down sandbox-teardown sandbox-logs sandbox-status
 
 # Add the OpenZiti MCP server for AI clients to the sandbox (see mcp/README.md).
 # Example: make sandbox-up MCP=1
@@ -194,7 +192,7 @@ ifneq ($(filter 1 yes true,$(MCP)),)
 endif
 	@echo ""
 	@echo "✔ The sandbox is up. It can take a minute to finish setting up."
-	@echo "  Start page:     http://menu.local:8080"
+	@echo "  Start page:     http://menu.local:8080 (links to the example apps)"
 	@echo "  Admin console:  https://zt.local:8443/zac/"
 	@echo "                  User admin; for the password, run: make admin-password"
 
@@ -214,24 +212,6 @@ sandbox-down: check-engine
 	@echo "==> Stopping local developer sandbox..."
 	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh stop
 	@$(COMPOSE) $(VAADIN_PROFILE) down
-
-# Layer the parallel Python hello-world apps onto the local sandbox
-sandbox-python-up: check-engine sandbox-env sandbox-console
-	@echo "==> Starting local developer sandbox with Python hello-world apps (console: $(CONSOLE))..."
-ifeq ($(CONSOLE),bpc-vaadin)
-	@BAKED_PASTA_CONSOLE=bpc-vaadin $(if $(BPC_DIR),BPC_VAADIN_IMAGE=baked-pasta-console-vaadin:local,) $(COMPOSE) -f docker-compose.yaml -f docker-compose.python.yaml --profile vaadin up -d --build
-else
-	@BAKED_PASTA_CONSOLE='$(CONSOLE)' $(COMPOSE) -f docker-compose.yaml -f docker-compose.python.yaml up -d --build
-endif
-	@echo ""
-	@echo "✔ The sandbox is up with the Python hello-world apps."
-	@echo "  Standard Python app:    http://127.0.0.1:8081/hello"
-	@echo "  Zero-Trust Python app:  http://zt-python-hello-world-local:8080/hello (via OpenZiti)"
-
-sandbox-python-down: check-engine
-	@echo "==> Stopping local developer sandbox (including Python hello-world apps)..."
-	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh stop
-	@$(COMPOSE) -f docker-compose.yaml -f docker-compose.python.yaml $(VAADIN_PROFILE) down
 
 # Delete the sandbox with its data: controller database, certificates, identities, MCP server.
 # Keeps .env, downloaded images and the console. YES=1 skips the prompt.

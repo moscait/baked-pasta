@@ -18,10 +18,7 @@ on:
     tags:
       - 'v*.*.*'
     paths:
-      - 'app/**'
-      - 'zt-app/**'
-      - 'python-hello-world/**'
-      - 'zt-python-hello-world/**'
+      - 'apps/**'
       - '.github/workflows/docker-publish.yml'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
@@ -46,10 +43,10 @@ jobs:
     # Each matrix leg sets only its own output (empty outputs are not recorded), so together the
     # legs hand all four digests to the merge job without artifact storage.
     outputs:
-      app-linux-amd64: ${{ steps.digest.outputs.app-linux-amd64 }}
-      app-linux-arm64: ${{ steps.digest.outputs.app-linux-arm64 }}
-      zt-app-linux-amd64: ${{ steps.digest.outputs.zt-app-linux-amd64 }}
-      zt-app-linux-arm64: ${{ steps.digest.outputs.zt-app-linux-arm64 }}
+      java-hello-world-linux-amd64: ${{ steps.digest.outputs.java-hello-world-linux-amd64 }}
+      java-hello-world-linux-arm64: ${{ steps.digest.outputs.java-hello-world-linux-arm64 }}
+      zt-java-hello-world-linux-amd64: ${{ steps.digest.outputs.zt-java-hello-world-linux-amd64 }}
+      zt-java-hello-world-linux-arm64: ${{ steps.digest.outputs.zt-java-hello-world-linux-arm64 }}
       python-hello-world-linux-amd64: ${{ steps.digest.outputs.python-hello-world-linux-amd64 }}
       python-hello-world-linux-arm64: ${{ steps.digest.outputs.python-hello-world-linux-arm64 }}
       zt-python-hello-world-linux-amd64: ${{ steps.digest.outputs.zt-python-hello-world-linux-amd64 }}
@@ -58,10 +55,10 @@ jobs:
       fail-fast: false
       matrix:
         app:
-          - name: app
-            image: baked-pasta-demo-app
-          - name: zt-app
-            image: baked-pasta-demo-zt-app
+          - name: java-hello-world
+            image: baked-pasta-demo-java-hello-world
+          - name: zt-java-hello-world
+            image: baked-pasta-demo-zt-java-hello-world
           - name: python-hello-world
             image: baked-pasta-demo-python-hello-world
           - name: zt-python-hello-world
@@ -102,7 +99,7 @@ jobs:
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: ./${{ matrix.app.name }}
+          context: ./apps/${{ matrix.app.name }}
           platforms: ${{ matrix.platform.name }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
@@ -124,10 +121,10 @@ jobs:
       fail-fast: false
       matrix:
         app:
-          - name: app
-            image: baked-pasta-demo-app
-          - name: zt-app
-            image: baked-pasta-demo-zt-app
+          - name: java-hello-world
+            image: baked-pasta-demo-java-hello-world
+          - name: zt-java-hello-world
+            image: baked-pasta-demo-zt-java-hello-world
           - name: python-hello-world
             image: baked-pasta-demo-python-hello-world
           - name: zt-python-hello-world

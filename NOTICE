@@ -56,6 +56,3 @@ The logo wordmark in assets/logo/ is set in Fraunces, Copyright 2018 The
 Fraunces Project Authors (https://github.com/undercasetype/Fraunces), licensed
 under the SIL Open Font License 1.1. The letters are converted to outlines; no
 font files are included.
-
-The demo application in app/ is based on a Vaadin starter project and is
-covered by its own notice in app/LICENSE.md.

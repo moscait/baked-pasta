@@ -12,15 +12,15 @@ updates:
 
   - package-ecosystem: docker
     directories:
-      - /app
-      - /zt-app
-      - /python-hello-world
-      - /zt-python-hello-world
+      - /apps/java-hello-world
+      - /apps/zt-java-hello-world
+      - /apps/python-hello-world
+      - /apps/zt-python-hello-world
       - /mcp
     schedule:
       interval: weekly
     ignore:
-      # Each app stays on a Java LTS line (app: 25, zt-app: 21) and matches its pom's
+      # The Java apps stay on a Java LTS line (21) and match their pom's
       # java.version; moving to another LTS is a deliberate change, not an image bump.
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
@@ -34,8 +34,8 @@ updates:
 
   - package-ecosystem: maven
     directories:
-      - /app
-      - /zt-app
+      - /apps/java-hello-world
+      - /apps/zt-java-hello-world
     schedule:
       interval: weekly
     groups:
@@ -58,8 +58,8 @@ updates:
 
   - package-ecosystem: pip
     directories:
-      - /python-hello-world
-      - /zt-python-hello-world
+      - /apps/python-hello-world
+      - /apps/zt-python-hello-world
     schedule:
       interval: weekly
     groups:

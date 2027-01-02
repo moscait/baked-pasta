@@ -40,7 +40,7 @@ Add these lines to the hosts file. The section for your system says which file, 
 ::1       app.local menu.local ziti-controller.local zt.local
 ```
 
-Don't add `zt-app.local` or `zt-app-local`: the OpenZiti client handles those names.
+Don't add `zt-app.local`, `zt-app-local` or the `zt-python-hello-world` names: the OpenZiti client handles them.
 
 ## Windows
 
@@ -146,7 +146,7 @@ Then open <http://menu.local:8080>.
 
 | Task | Extra tools |
 | :--- | :--- |
-| Build the demo apps outside containers | Java 25 for `app/`, Java 21 or later for `zt-app/`. Java 25 works for both. Maven comes with the repository. |
+| Build the example apps outside containers | Java 21 or later for the Java apps (Maven comes with the repository); Python 3.13 for the Python apps. |
 | Build the Admin Console from source | Git and Node.js 18 or later, with `npm` |
 | Run Ansible yourself against a remote host | Ansible. `deploy-ziti.sh --ssh` doesn't need it on your computer. |
 | Create an Oracle Cloud host | OCI CLI, and OpenTofu or Terraform 1.6 or later ([details](infrastructure/oracle-cloud/README.md#-prerequisites)) |

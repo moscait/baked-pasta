@@ -77,6 +77,7 @@
                     <pre class="terminal-output" id="terminal-log">Loading setup logs...</pre>
                 </div>
             </div>
+        </section>
 
         <!-- Container Diagram Section -->
         <section class="topology-card card" id="topology-card">
@@ -144,8 +145,10 @@
                         <path id="path-dns" class="connector-line dns-path" d="" stroke="url(#grad-dns-flow)" />
                         <path id="path-std-1" class="connector-line std-path" d="" stroke="url(#grad-std-flow)" />
                         <path id="path-std-2" class="connector-line std-path" d="" stroke="url(#grad-std-flow)" />
+                        <path id="path-std-3" class="connector-line std-path" d="" stroke="url(#grad-std-flow)" />
                         <path id="path-zt-1" class="connector-line zt-path" d="" stroke="url(#grad-zt-flow)" />
                         <path id="path-zt-2" class="connector-line zt-path" d="" stroke="url(#grad-zt-flow)" />
+                        <path id="path-zt-3" class="connector-line zt-path" d="" stroke="url(#grad-zt-flow)" />
                         <path id="path-setup" class="connector-line setup-path" d="" stroke="url(#grad-setup-flow)" />
                     </svg>
 
@@ -192,7 +195,7 @@
                                     </div>
                                     <div class="topo-detail-row">
                                         <span class="lbl">Intercepts:</span>
-                                        <span class="val text-highlight">zt-app.local:8080</span>
+                                        <span class="val text-highlight">zt-app.local:8080, zt-python-hello-world.local:8080</span>
                                     </div>
                                     <div class="port-dot right" id="port-client-out" title="Ziti Client Outgoing Intercept"></div>
                                 </div>
@@ -307,7 +310,7 @@
                                     <span class="topo-node-name">app.local</span>
                                     <span class="topo-badge">Container</span>
                                 </div>
-                                <div class="topo-node-meta">app (Java Spring Boot)</div>
+                                <div class="topo-node-meta">apps/java-hello-world</div>
                                 <div class="topo-node-details">
                                     <div class="topo-detail-row">
                                         <span class="lbl">Ports:</span>
@@ -324,6 +327,30 @@
                                 </div>
                                 <div class="port-dot left" id="port-app-in" title="Standard HTTP Ingress"></div>
                             </div>
+
+                            <div class="topo-node" id="node-python-app">
+                                <div class="topo-node-header">
+                                    <span class="topo-status-dot offline" id="pyapp-status-dot"></span>
+                                    <span class="topo-node-name" title="python-hello-world.local">python-hello-world.local</span>
+                                    <span class="topo-badge">Container</span>
+                                </div>
+                                <div class="topo-node-meta">apps/python-hello-world</div>
+                                <div class="topo-node-details">
+                                    <div class="topo-detail-row">
+                                        <span class="lbl">Ports:</span>
+                                        <span class="val font-mono">127.0.0.1:8081</span>
+                                    </div>
+                                    <div class="topo-detail-row">
+                                        <span class="lbl">Volume:</span>
+                                        <span class="val font-mono">none</span>
+                                    </div>
+                                    <div class="topo-detail-row text-warning">
+                                        <span class="lbl">Security:</span>
+                                        <span class="val">Public (port)</span>
+                                    </div>
+                                </div>
+                                <div class="port-dot left" id="port-pyapp-in" title="Standard HTTP Ingress"></div>
+                            </div>
                             
                             <!-- ZT App Container -->
                             <div class="topo-node" id="node-zt-app-local">
@@ -332,7 +359,7 @@
                                     <span class="topo-node-name">zt-app.local</span>
                                     <span class="topo-badge">Container</span>
                                 </div>
-                                <div class="topo-node-meta">zt-app (Java + Ziti SDK)</div>
+                                <div class="topo-node-meta">apps/zt-java-hello-world (+ Java SDK)</div>
                                 <div class="topo-node-details">
                                     <div class="topo-detail-row">
                                         <span class="lbl">Ports:</span>
@@ -348,6 +375,30 @@
                                     </div>
                                 </div>
                                 <div class="port-dot left" id="port-ztapp-in" title="Ziti SDK Embedded Ingress"></div>
+                            </div>
+
+                            <div class="topo-node" id="node-zt-python-app">
+                                <div class="topo-node-header">
+                                    <span class="topo-status-dot offline" id="ztpyapp-status-dot"></span>
+                                    <span class="topo-node-name" title="zt-python-hello-world.local">zt-python-hello-world.local</span>
+                                    <span class="topo-badge">Container</span>
+                                </div>
+                                <div class="topo-node-meta">apps/zt-python-hello-world (+ Python SDK)</div>
+                                <div class="topo-node-details">
+                                    <div class="topo-detail-row">
+                                        <span class="lbl">Ports:</span>
+                                        <span class="val font-mono">None Exposed</span>
+                                    </div>
+                                    <div class="topo-detail-row">
+                                        <span class="lbl">Identity:</span>
+                                        <span class="val font-mono text-highlight">zt-python-hello-world</span>
+                                    </div>
+                                    <div class="topo-detail-row text-success">
+                                        <span class="lbl">Security:</span>
+                                        <span class="val">Overlay Only</span>
+                                    </div>
+                                </div>
+                                <div class="port-dot left" id="port-ztpyapp-in" title="Ziti SDK Embedded Ingress"></div>
                             </div>
                         </div>
                     </div>
@@ -372,7 +423,7 @@
                                 </div>
                                 <div class="topo-detail-row">
                                     <span class="lbl">Artifacts:</span>
-                                    <span class="val font-mono">zt-app-identity.json, jwt tokens</span>
+                                    <span class="val font-mono">app identities, jwt tokens</span>
                                 </div>
                             </div>
                             <div class="port-dot top" id="port-setup-out" title="Provisioning Output"></div>
@@ -383,143 +434,251 @@
             </div>
         </section>
 
-        <section class="grid-container">
-            <!-- Standard App Card -->
-            <div class="card card-standard" id="card-standard">
-                <div class="card-badge badge-standard">
-                    <span class="pulse-dot"></span>
-                    Standard / Exposed
-                </div>
-                <div class="card-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
-                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
-                    </svg>
-                </div>
-                <h2>Standard Application</h2>
-                <p class="card-desc">A standard web application behind an ordinary web proxy (menu.local). Anyone who can
-                    reach the proxy's port can find and open it. In this sandbox, that is only your own computer
-                    by default.</p>
-
-                <div class="network-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">Host URL:</span>
-                        <span class="stat-val font-mono">http://app.local:8080</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Container:</span>
-                        <span class="stat-val font-mono">app.local:8080</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Status:</span>
-                        <span class="stat-val font-mono" id="standard-container-status-text">
-                            <span class="status-indicator indicator-checking"></span>Checking...
-                        </span>
-                    </div>
-                </div>
-
-                <div class="actions">
-                    <a href="http://app.local:8080" target="_blank" class="btn btn-standard" id="btn-standard-host">
-                        Launch Application
-                        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
-                </div>
+        <section class="app-pair" aria-labelledby="pair-java">
+            <div class="app-pair-header">
+                <h2 id="pair-java">Java <span class="app-pair-framework">Spring Boot</span></h2>
+                <p>The same app twice. Compare <code>apps/java-hello-world</code> and
+                    <code>apps/zt-java-hello-world</code> to see what adding OpenZiti takes.</p>
             </div>
-
-            <!-- Zero Trust App Card -->
-            <div class="card card-zt" id="card-zt">
-                <div class="card-badge badge-zt">
-                    <span class="pulse-dot"></span>
-                    Zero-Trust Secured
-                </div>
-                <div class="card-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                </div>
-                <h2>Zero-Trust Application</h2>
-                <p class="card-desc">An application bound directly to the OpenZiti overlay network. No ports are
-                    listening on the public interface; only authenticated OpenZiti clients can route traffic.</p>
-
-                <div class="network-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">Host URL:</span>
-                        <span class="stat-val font-mono">http://zt-app-local:8080</span>
+            <div class="grid-container">
+                <div class="card card-standard" id="card-standard">
+                    <div class="card-badge badge-standard">
+                        <span class="pulse-dot"></span>
+                        Standard / Exposed
                     </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Container:</span>
-                        <span class="stat-val font-mono">zt-app.local:8080</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Status (Container):</span>
-                        <span class="stat-val font-mono" id="zt-container-status-text">
-                            <span class="status-indicator indicator-checking"></span>Checking...
-                        </span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Identity Access:</span>
-                        <span class="stat-val font-mono" id="zt-client-status-text">
-                            <span class="status-indicator indicator-offline"></span>NOT ENROLLED
-                        </span>
-                    </div>
-                </div>
-
-                <div class="actions">
-                    <a href="http://zt-app-local:8080" target="_blank" class="btn btn-zt" id="btn-zt-host">
-                        Launch Secure App
-                        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                            <line x1="6" y1="18" x2="6.01" y2="18"></line>
                         </svg>
-                    </a>
-                </div>
-
-                <details class="browser-note">
-                    <summary>Why does my browser say &ldquo;Not secure&rdquo;?</summary>
-                    <p>The browser only looks at the address, which starts with <code>http://</code>. It can't see
-                        that OpenZiti encrypts the traffic from Desktop Edge on your computer all the way into the
-                        app's container. The unencrypted parts never leave your computer or that container, so
-                        nothing readable crosses the network.</p>
-                </details>
-
-                <!-- OpenZiti Client Enrollment Helper -->
-                <div class="enrollment-helper">
-                    <div class="helper-header">
-                        <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                        </svg>
-                        <span>Zero-Trust Enrollment Aide</span>
                     </div>
-                    <p class="helper-desc">To access this application, you must download the client enrollment token and register it in your OpenZiti Desktop client.</p>
-                    <div class="helper-actions">
-                        <a href="/config/zt-host-client.jwt" download="zt-host-client.jwt" class="btn btn-secondary btn-enroll">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                    <h2>Java Hello World</h2>
+                    <p class="card-desc">A Spring Boot app behind an ordinary web proxy (menu.local). Anyone who can reach the proxy's port can find and open it. In this sandbox, that is only your own computer by default.</p>
+
+                    <div class="network-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Host URL:</span>
+                            <span class="stat-val font-mono">http://app.local:8080</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Container:</span>
+                            <span class="stat-val font-mono">app.local:8080</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Status:</span>
+                            <span class="stat-val font-mono" id="standard-container-status-text">
+                                <span class="status-indicator indicator-checking"></span>Checking...
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a href="http://app.local:8080" target="_blank" class="btn btn-standard" id="btn-standard-host">
+                            Launch Application
+                            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
-                            Download Token
                         </a>
-                        <button class="btn btn-secondary btn-instructions" id="btn-show-instructions">
-                            Instructions
-                        </button>
+                    </div>
+                </div>
+
+                <div class="card card-zt" id="card-zt">
+                    <div class="card-badge badge-zt">
+                        <span class="pulse-dot"></span>
+                        Zero-Trust Secured
+                    </div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h2>Java Hello World + OpenZiti</h2>
+                    <p class="card-desc">The same app with the OpenZiti Java SDK. It has no port on the network; only enrolled OpenZiti clients can reach it.</p>
+
+                    <div class="network-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Host URL:</span>
+                            <span class="stat-val font-mono">http://zt-app-local:8080</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Container:</span>
+                            <span class="stat-val font-mono">zt-app.local (no open port)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Status (Container):</span>
+                            <span class="stat-val font-mono" id="zt-container-status-text">
+                                <span class="status-indicator indicator-checking"></span>Checking...
+                            </span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Identity Access:</span>
+                            <span class="stat-val font-mono" id="zt-client-status-text">
+                                <span class="status-indicator indicator-checking"></span>Checking...
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a href="http://zt-app-local:8080" target="_blank" class="btn btn-zt" id="btn-zt-host">
+                            Launch Secure App
+                            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
                     </div>
                 </div>
             </div>
         </section>
 
+        <section class="app-pair" aria-labelledby="pair-python">
+            <div class="app-pair-header">
+                <h2 id="pair-python">Python <span class="app-pair-framework">Flask</span></h2>
+                <p>The same app twice. Compare <code>apps/python-hello-world</code> and
+                    <code>apps/zt-python-hello-world</code> to see what adding OpenZiti takes.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card card-standard" id="card-python-standard">
+                    <div class="card-badge badge-standard">
+                        <span class="pulse-dot"></span>
+                        Standard / Exposed
+                    </div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                        </svg>
+                    </div>
+                    <h2>Python Hello World</h2>
+                    <p class="card-desc">A Flask app with its port published on your computer. Anyone who can reach that port can find and open it. In this sandbox, that is only your own computer by default.</p>
+
+                    <div class="network-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Host URL:</span>
+                            <span class="stat-val font-mono">http://127.0.0.1:8081</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Container:</span>
+                            <span class="stat-val font-mono">python-hello-world.local:8080</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Status:</span>
+                            <span class="stat-val font-mono" id="python-container-status-text">
+                                <span class="status-indicator indicator-checking"></span>Checking...
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a href="http://127.0.0.1:8081" target="_blank" class="btn btn-standard" id="btn-python-standard-host">
+                            Launch Application
+                            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card card-zt" id="card-python-zt">
+                    <div class="card-badge badge-zt">
+                        <span class="pulse-dot"></span>
+                        Zero-Trust Secured
+                    </div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h2>Python Hello World + OpenZiti</h2>
+                    <p class="card-desc">The same app with the OpenZiti Python SDK. It has no port on the network; only enrolled OpenZiti clients can reach it.</p>
+
+                    <div class="network-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Host URL:</span>
+                            <span class="stat-val font-mono">http://zt-python-hello-world-local:8080</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Container:</span>
+                            <span class="stat-val font-mono">zt-python-hello-world.local (no open port)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Status (Container):</span>
+                            <span class="stat-val font-mono" id="zt-python-container-status-text">
+                                <span class="status-indicator indicator-checking"></span>Checking...
+                            </span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Identity Access:</span>
+                            <span class="stat-val font-mono" id="zt-python-client-status-text">
+                                <span class="status-indicator indicator-checking"></span>Checking...
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a href="http://zt-python-hello-world-local:8080" target="_blank" class="btn btn-zt" id="btn-python-zt-host">
+                            Launch Secure App
+                            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card enrollment-card" id="enrollment-card">
+            <!-- OpenZiti Client Enrollment Helper -->
+            <div class="enrollment-helper">
+                <div class="helper-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Zero-Trust Enrollment Aide</span>
+                </div>
+                <p class="helper-desc">Both zero-trust apps need an enrolled OpenZiti client. Download the token and add it to OpenZiti Desktop Edge once; it works for the Java and the Python app.</p>
+                <div class="helper-actions">
+                    <a href="/config/zt-host-client.jwt" download="zt-host-client.jwt" class="btn btn-secondary btn-enroll">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download Token
+                    </a>
+                    <button class="btn btn-secondary btn-instructions" id="btn-show-instructions">
+                        Instructions
+                    </button>
+                </div>
+            </div>
+
+            <details class="browser-note">
+                <summary>Why does my browser say &ldquo;Not secure&rdquo;?</summary>
+                <p>The browser only looks at the address, which starts with <code>http://</code>. It can't see
+                    that OpenZiti encrypts the traffic from Desktop Edge on your computer all the way into the
+                    app's container. The unencrypted parts never leave your computer or that container, so
+                    nothing readable crosses the network.</p>
+            </details>
+        </section>
 
         <footer class="portal-footer">
             <div class="status-panel">
@@ -552,7 +711,7 @@
                         <span class="step-num">2</span>
                         <div class="step-content">
                             <h3>Download Token</h3>
-                            <p>Download the enrollment token (`zt-host-client.jwt`) using the button in the Zero-Trust card.</p>
+                            <p>Download the enrollment token (`zt-host-client.jwt`) using the button below the apps.</p>
                         </div>
                     </li>
                     <li>
@@ -566,7 +725,7 @@
                         <span class="step-num">4</span>
                         <div class="step-content">
                             <h3>Access Secure App</h3>
-                            <p>The client will automatically perform enrollment and bind `zt-app-secure-ui`. You can now access the app directly via <a href="http://zt-app-local:8080" target="_blank">http://zt-app-local:8080</a>!</p>
+                            <p>The client will automatically perform enrollment and gain access to both secure apps: <a href="http://zt-app-local:8080" target="_blank">http://zt-app-local:8080</a> (Java) and <a href="http://zt-python-hello-world-local:8080" target="_blank">http://zt-python-hello-world-local:8080</a> (Python).</p>
                         </div>
                     </li>
                 </ol>

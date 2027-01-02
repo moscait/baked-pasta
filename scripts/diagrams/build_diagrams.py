@@ -107,7 +107,7 @@ def sandbox(t):
     s = Svg(960, 640, t, "Configuration 1: all-local containerized sandbox",
             "A browser and the OpenZiti Desktop Edge client on the workstation reach containers over 127.0.0.1. "
             "The menu nginx container serves the portal and Admin Console and proxies to the app and controller. "
-            "zt-app binds a dark service through the controller's edge router; ziti-setup provisions services, "
+            "The OpenZiti versions of the apps bind dark services through the controller's edge router; ziti-setup provisions services, "
             "policies and identities.")
     s.text(32, 42, "Configuration 1 · All-local sandbox", size=19, weight=700)
     s.text(32, 63, "Everything runs in local containers. Every published port is bound to 127.0.0.1.",
@@ -120,11 +120,11 @@ def sandbox(t):
 
     s.zone(44, 228, 872, 368, "DOCKER / PODMAN COMPOSE NETWORK", fill="inner", line="inner_line", dashed=True, label_x=178)
     s.card(68, 268, 260, 90, "menu", ["nginx: portal, ZAC, proxy"], [":8080", ":8443"])
-    s.card(350, 268, 260, 90, "app", ["Spring Boot + Vaadin (plain HTTP)"], ["via menu :8080"])
+    s.card(350, 268, 260, 90, "Java and Python apps", ["Plain HTTP"], ["via menu :8080", ":8081"], mono_title=False)
     s.card(632, 268, 260, 90, "dns-server", ["Local DNS proxy"], [":5300/udp"])
     s.card(68, 400, 260, 90, "ziti-controller", ["Controller + edge router"], [":1280", ":8444"])
     s.card(350, 400, 260, 90, "ziti-setup", ["One-shot: services, policies,", "identities, TLS certificate"])
-    s.card(632, 400, 260, 90, "zt-app", ["OpenZiti Java SDK"], ["no open port"], accent=True)
+    s.card(632, 400, 260, 90, "Same apps + OpenZiti", ["OpenZiti Java and Python SDKs"], ["no open port"], accent=True, mono_title=False)
 
     s.add(f'<rect x="68" y="530" width="824" height="44" rx="10" fill="none" stroke="{t["inner_line"]}" '
           f'stroke-width="1.5" stroke-dasharray="4 4"/>')
@@ -136,8 +136,8 @@ def sandbox(t):
     s.arrow([(198, 358), (198, 400)], "http", "/edge API", (198, 379))
     s.arrow([(350, 445), (328, 445)], "http")
     s.arrow([(640, 194), (640, 252), (621, 252), (621, 379), (290, 379), (290, 400)], "overlay",
-            "dials zt-app-secure-ui", (470, 379))
-    s.arrow([(762, 490), (762, 510), (250, 510), (250, 490)], "overlay", "binds the service (outbound)", (506, 510))
+            "dials the services", (470, 379))
+    s.arrow([(762, 490), (762, 510), (250, 510), (250, 490)], "overlay", "binds the services (outbound)", (506, 510))
     return s
 
 
