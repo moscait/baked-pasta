@@ -170,10 +170,14 @@ admin-password:
 	echo "User:     admin"; \
 	echo "Password: $$pw"
 
+# The Vaadin console is optional. Include its profile only if its container exists, because
+# podman-compose prints an error for each container it can't find.
+VAADIN_PROFILE = $(if $(shell $(CONTAINER_ENGINE) container inspect console-vaadin.local >/dev/null 2>&1 && echo yes),--profile vaadin,)
+
 sandbox-down: check-engine
 	@echo "==> Stopping local developer sandbox..."
 	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh stop
-	@$(COMPOSE) --profile vaadin down
+	@$(COMPOSE) $(VAADIN_PROFILE) down
 
 # Delete the sandbox with its data: controller database, certificates, identities, MCP server.
 # Keeps .env, downloaded images and the console. YES=1 skips the prompt.
@@ -183,7 +187,7 @@ sandbox-teardown: check-engine
 		read -r answer; case "$$answer" in y|Y|yes) ;; *) echo "Cancelled."; exit 1 ;; esac; \
 	fi
 	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh remove
-	@$(COMPOSE) --profile vaadin down -v
+	@$(COMPOSE) $(VAADIN_PROFILE) down -v
 	@echo "✔ The sandbox and its data were deleted."
 	@echo "  If you enrolled this computer: OpenZiti Desktop Edge still has the old zt-host-client"
 	@echo "  identity, which no longer works. This script can't remove it, so"
