@@ -183,7 +183,9 @@ The script runs the same production build as the upstream release (Node 18+ requ
 
 ## ⬆️ OpenZiti Versions and Upgrades
 
-The stack runs OpenZiti **2.0.8** (pinned by digest in `ansible/vars/main.yml` and the compose files). In 2.x, `ziti edge quickstart` always runs the controller as a single-member HA (raft) cluster and keeps its config, raft data and router files in `/persistent/instance-1/` inside the PKI volume.
+The stack runs OpenZiti **2.0.9** from the `openziti/ziti-controller` image (pinned by digest in `ansible/vars/main.yml` and the compose files). In 2.x, `ziti edge quickstart` always runs the controller as a single-member HA (raft) cluster and keeps its config, raft data and router files in `/persistent/instance-1/` inside the PKI volume.
+
+**Upgrading from 2.0.8** keeps the existing network: redeploy as usual. Back up the `openziti_ziti-pki-data` volume first, because going back to 2.0.8 has not been tested.
 
 **Upgrading from 1.x is not possible in place.** A 1.x volume keeps `ctrl.yaml` directly in `/persistent`, which the 2.x quickstart can't use. The controller refuses to start on such a volume (rather than silently creating a second, empty network). Tear down with the default `--teardown` (which deletes the PKI volume) and deploy again. This creates a new network: all identities, services and policies must be re-created and every device re-enrolled.
 

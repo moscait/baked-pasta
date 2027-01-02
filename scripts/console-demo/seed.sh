@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs inside zdemo-ctrl: a small company network for the Access Canvas demo.
 set -e
-Z=/var/openziti/ziti-bin/ziti
+Z=ziti
 until $Z edge login https://zdemo-ctrl:1280 -u admin -p "$ZITI_PWD" -y >/dev/null 2>&1; do sleep 2; done
 until $Z edge list edge-routers -j 2>/dev/null | grep -Eq "\"isOnline\": ?true"; do sleep 2; done
 mkdir -p /tmp/ids && cd /tmp/ids

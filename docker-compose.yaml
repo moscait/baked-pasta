@@ -5,6 +5,11 @@
 # - Every published port binds to 127.0.0.1 by default (override with SANDBOX_BIND_ADDR).
 # - The admin password is read from .env (created automatically by `make sandbox-up`).
 
+# For podman-compose only: don't put the stack in a pod. Podman lets no container outside a pod join the
+# network of one inside it, which the MCP server needs (mcp/ziti-mcp.sh).
+x-podman:
+  in_pod: false
+
 volumes:
   ziti-pki-data:        # Persists OpenZiti's CA certificates and database (owned by uid 2171)
   ziti-sandbox-runtime: # Shared non-root runtime volume for generated certs, tokens, log & heartbeat
@@ -31,7 +36,7 @@ services:
     restart: always
 
   ziti-controller:
-    image: docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
+    image: docker.io/openziti/ziti-controller:2.0.9@sha256:279db01cf8fdc252a9fbe1d91bf3bb9fde329c59ab2ab71792055beebb356969
     container_name: ziti-controller.local
     user: "2171:2171"
     security_opt:
@@ -41,7 +46,10 @@ services:
       - ZITI_USER=admin
       - ZITI_PWD=${OPENZITI_ADMIN_PASSWORD:?OPENZITI_ADMIN_PASSWORD is not set - run 'make sandbox-up' to generate .env}
     volumes:
+      # The same volume twice: the image has no /persistent, so Docker would create the volume owned by
+      # root. It takes the owner (uid 2171) from /ziti-controller, an empty directory in the image.
       - ziti-pki-data:/persistent
+      - ziti-pki-data:/ziti-controller
     ports:
       - "${SANDBOX_BIND_ADDR:-127.0.0.1}:1280:1280" # Edge Controller API
       - "${SANDBOX_BIND_ADDR:-127.0.0.1}:8444:8444" # Edge Router listener
@@ -54,7 +62,7 @@ services:
           echo "ERROR: this volume holds an OpenZiti 1.x controller. Run 'docker compose down -v' (or 'podman compose down -v') and start again." >&2
           exit 1
         fi
-        QuickstartCmd=(/var/openziti/ziti-bin/ziti edge quickstart --home /persistent --instance-id instance-1
+        QuickstartCmd=(ziti edge quickstart --home /persistent --instance-id instance-1
           --ctrl-address ziti-controller.local --router-address ziti-controller.local --router-port 8444
           --username "$$ZITI_USER")
         # quickstart takes the admin password only as an argument (visible via ps). It is needed only
@@ -67,11 +75,11 @@ services:
       - dns-server
 
   ziti-setup:
-    image: docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
+    image: docker.io/openziti/ziti-controller:2.0.9@sha256:279db01cf8fdc252a9fbe1d91bf3bb9fde329c59ab2ab71792055beebb356969
     container_name: ziti-setup
     # Runs rootless as the ziti user (uid 2171) with primary gid 101 (nginx) and supplementary gid 2171.
-    # Because /persistent in openziti/quickstart is pre-owned by uid 2171, Docker initializes the
-    # ziti-sandbox-runtime volume owned by 2171 without ever needing a root container.
+    # Mounting ziti-sandbox-runtime at /ziti-controller too makes Docker create it owned by uid 2171
+    # (see ziti-controller above), without ever needing a root container.
     user: "2171:101"
     group_add:
       - "2171"
@@ -83,6 +91,7 @@ services:
       - CONSOLE_TYPE=${BAKED_PASTA_CONSOLE:-zac}
     volumes:
       - ziti-sandbox-runtime:/persistent
+      - ziti-sandbox-runtime:/ziti-controller
       - ./menu/zac:/workspace/menu/zac:ro,z
     entrypoint:
       - bash
@@ -114,19 +123,19 @@ services:
           done
           echo "Controller is up! Logging in..."
           # On OpenZiti 2.x the API answers before quickstart has created the admin user, so retry.
-          until /var/openziti/ziti-bin/ziti edge login https://ziti-controller.local:1280 -u "$$ZITI_USER" -p "$$ZITI_PWD" -y; do
+          until ziti edge login https://ziti-controller.local:1280 -u "$$ZITI_USER" -p "$$ZITI_PWD" -y; do
             sleep 2
           done
 
           # OpenZiti 2.x runs the controller as a one-member raft cluster; writes fail with
           # CLUSTER_NO_LEADER until it has elected itself leader, shortly after the API is up.
           echo "Waiting for the controller cluster to elect a leader..."
-          until /var/openziti/ziti-bin/ziti ops cluster list -j 2>/dev/null | grep -q '"leader":true'; do
+          until ziti ops cluster list -j 2>/dev/null | grep -q '"leader":true'; do
             sleep 2
           done
 
           # Clean up stale configs from previous compose sessions if the DB was reset
-          if ! /var/openziti/ziti-bin/ziti edge list configs "name = \"zt-app-intercept\"" --csv | grep -q "zt-app-intercept"; then
+          if ! ziti edge list configs "name = \"zt-app-intercept\"" --csv | grep -q "zt-app-intercept"; then
             echo "New controller detected. Clearing old config files..."
             rm -f /persistent/config/zt-app-identity.json /persistent/config/zt-app-ca.pem /persistent/config/zt-app-identity.jwt
             rm -f /persistent/config/zt-host-client.json /persistent/config/zt-host-client.jwt
@@ -134,18 +143,18 @@ services:
 
           # Check if intercept config exists
           echo "Checking intercept config..."
-          if ! /var/openziti/ziti-bin/ziti edge list configs "name = \"zt-app-intercept\"" --csv | grep -q "zt-app-intercept"; then
+          if ! ziti edge list configs "name = \"zt-app-intercept\"" --csv | grep -q "zt-app-intercept"; then
             echo "Creating intercept config..."
-            /var/openziti/ziti-bin/ziti edge create config zt-app-intercept intercept.v1 '{"addresses":["zt-app.local","zt-app-local"],"protocols":["tcp"],"portRanges":[{"low":8080,"high":8080}]}'
+            ziti edge create config zt-app-intercept intercept.v1 '{"addresses":["zt-app.local","zt-app-local"],"protocols":["tcp"],"portRanges":[{"low":8080,"high":8080}]}'
           else
             echo "Intercept config 'zt-app-intercept' already exists."
           fi
 
           # Check if the service exists
           echo "Checking zt-app service..."
-          if ! /var/openziti/ziti-bin/ziti edge list services "name = \"zt-app-secure-ui\"" --csv | grep -q "zt-app-secure-ui"; then
+          if ! ziti edge list services "name = \"zt-app-secure-ui\"" --csv | grep -q "zt-app-secure-ui"; then
             echo "Creating zt-app service..."
-            /var/openziti/ziti-bin/ziti edge create service zt-app-secure-ui --configs zt-app-intercept
+            ziti edge create service zt-app-secure-ui --configs zt-app-intercept
           else
             echo "Service 'zt-app-secure-ui' already exists."
           fi
@@ -153,14 +162,14 @@ services:
           # Check if the identity exists
           echo "Checking zt-app identity..."
           if [ ! -f /persistent/config/zt-app-identity.json ]; then
-            if /var/openziti/ziti-bin/ziti edge list identities "name = \"zt-app\"" --csv | grep -q "zt-app"; then
+            if ziti edge list identities "name = \"zt-app\"" --csv | grep -q "zt-app"; then
               echo "Deleting existing zt-app identity..."
-              /var/openziti/ziti-bin/ziti edge delete identity zt-app
+              ziti edge delete identity zt-app
             fi
             echo "Creating zt-app identity..."
-            /var/openziti/ziti-bin/ziti edge create identity zt-app -o /persistent/config/zt-app-identity.jwt -a zt-app-identities
+            ziti edge create identity zt-app -o /persistent/config/zt-app-identity.jwt -a zt-app-identities
             echo "Enrolling zt-app identity..."
-            /var/openziti/ziti-bin/ziti edge enroll /persistent/config/zt-app-identity.jwt -o /persistent/config/zt-app-identity.json
+            ziti edge enroll /persistent/config/zt-app-identity.jwt -o /persistent/config/zt-app-identity.json
           else
             echo "Identity 'zt-app' already exists."
           fi
@@ -168,10 +177,10 @@ services:
           # Always re-create the host client identity with a fresh JWT enrollment token
           echo "Creating fresh zt-host-client identity..."
           rm -f /persistent/config/zt-host-client.jwt /persistent/config/zt-host-client.json
-          if /var/openziti/ziti-bin/ziti edge list identities "name = \"zt-host-client\"" --csv | grep -q "zt-host-client"; then
-            /var/openziti/ziti-bin/ziti edge delete identity zt-host-client
+          if ziti edge list identities "name = \"zt-host-client\"" --csv | grep -q "zt-host-client"; then
+            ziti edge delete identity zt-host-client
           fi
-          /var/openziti/ziti-bin/ziti edge create identity zt-host-client -o /persistent/config/zt-host-client.jwt -a zt-host-client-identities
+          ziti edge create identity zt-host-client -o /persistent/config/zt-host-client.jwt -a zt-host-client-identities
 
           if [ -f /persistent/config/zt-app-identity.json ]; then
             echo "Extracting CA certificate..."
@@ -187,35 +196,35 @@ services:
 
           # Create policies
           echo "Checking service policy 'zt-app-bind'..."
-          if ! /var/openziti/ziti-bin/ziti edge list service-policies "name = \"zt-app-bind\"" --csv | grep -q "zt-app-bind"; then
+          if ! ziti edge list service-policies "name = \"zt-app-bind\"" --csv | grep -q "zt-app-bind"; then
             echo "Creating service policy 'zt-app-bind'..."
             # Least privilege: only the hosting app identity may Bind (host) the service
-            /var/openziti/ziti-bin/ziti edge create service-policy zt-app-bind Bind --service-roles "@zt-app-secure-ui" --identity-roles "#zt-app-identities"
+            ziti edge create service-policy zt-app-bind Bind --service-roles "@zt-app-secure-ui" --identity-roles "#zt-app-identities"
           else
             echo "Service policy 'zt-app-bind' already exists."
           fi
 
           echo "Checking service policy 'zt-app-dial'..."
-          if ! /var/openziti/ziti-bin/ziti edge list service-policies "name = \"zt-app-dial\"" --csv | grep -q "zt-app-dial"; then
+          if ! ziti edge list service-policies "name = \"zt-app-dial\"" --csv | grep -q "zt-app-dial"; then
             echo "Creating service policy 'zt-app-dial'..."
             # Least privilege: only enrolled host clients may Dial (access) the service
-            /var/openziti/ziti-bin/ziti edge create service-policy zt-app-dial Dial --service-roles "@zt-app-secure-ui" --identity-roles "#zt-host-client-identities"
+            ziti edge create service-policy zt-app-dial Dial --service-roles "@zt-app-secure-ui" --identity-roles "#zt-host-client-identities"
           else
             echo "Service policy 'zt-app-dial' already exists."
           fi
 
           echo "Checking edge router policy 'app-router-policy'..."
-          if ! /var/openziti/ziti-bin/ziti edge list edge-router-policies "name = \"app-router-policy\"" --csv | grep -q "app-router-policy"; then
+          if ! ziti edge list edge-router-policies "name = \"app-router-policy\"" --csv | grep -q "app-router-policy"; then
             echo "Creating edge router policy 'app-router-policy'..."
-            /var/openziti/ziti-bin/ziti edge create edge-router-policy app-router-policy --identity-roles "#all" --edge-router-roles "#all"
+            ziti edge create edge-router-policy app-router-policy --identity-roles "#all" --edge-router-roles "#all"
           else
             echo "Edge router policy 'app-router-policy' already exists."
           fi
 
           echo "Checking service edge router policy 'app-service-router-policy'..."
-          if ! /var/openziti/ziti-bin/ziti edge list service-edge-router-policies "name = \"app-service-router-policy\"" --csv | grep -q "app-service-router-policy"; then
+          if ! ziti edge list service-edge-router-policies "name = \"app-service-router-policy\"" --csv | grep -q "app-service-router-policy"; then
             echo "Creating service edge router policy 'app-service-router-policy'..."
-            /var/openziti/ziti-bin/ziti edge create service-edge-router-policy app-service-router-policy --service-roles "#all" --edge-router-roles "#all"
+            ziti edge create service-edge-router-policy app-service-router-policy --service-roles "#all" --edge-router-roles "#all"
           else
             echo "Service edge router policy 'app-service-router-policy' already exists."
           fi

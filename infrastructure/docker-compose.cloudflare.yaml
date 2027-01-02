@@ -4,6 +4,11 @@ name: openziti
 # Requires a .env next to this file (or exported vars) with OPENZITI_ADMIN_PASSWORD and
 # CLOUDFLARE_TUNNEL_TOKEN. There are deliberately NO default credentials.
 
+# For podman-compose only: don't put the stack in a pod. Podman lets no container outside a pod join the
+# network of one inside it, which the MCP server needs (mcp/ziti-mcp.sh).
+x-podman:
+  in_pod: false
+
 volumes:
   ziti-pki-data:
 
@@ -14,15 +19,13 @@ networks:
 
 services:
   ziti-controller:
-    image: docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
+    image: docker.io/openziti/ziti-controller:2.0.9@sha256:279db01cf8fdc252a9fbe1d91bf3bb9fde329c59ab2ab71792055beebb356969
     container_name: ziti-controller.local
     user: "2171:2171"
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
     environment:
-      - ZITI_IMAGE=openziti/quickstart
-      - ZITI_VERSION=latest
       - ZITI_USER=${OPENZITI_ADMIN_USER:-admin}
       - ZITI_PWD=${OPENZITI_ADMIN_PASSWORD:?OPENZITI_ADMIN_PASSWORD must be set (min 12 chars)}
       - ZITI_ADVERTISE_ADDRESS=${OPENZITI_ADVERTISE_ADDRESS:-ziti-controller.local}
@@ -33,7 +36,10 @@ services:
       # config, raft data and router files in /persistent/<instance id>/.
       - ZITI_INSTANCE_ID=instance-1
     volumes:
+      # The same volume twice: the image has no /persistent, so Docker would create the volume owned by
+      # root. It takes the owner (uid 2171) from /ziti-controller, an empty directory in the image.
       - ziti-pki-data:/persistent:z
+      - ziti-pki-data:/ziti-controller:z
     ports:
       - "1280:1280"
       - "8444:8444"
@@ -57,7 +63,7 @@ services:
         fi
 
         QuickstartCmd=(
-          /var/openziti/ziti-bin/ziti edge quickstart
+          ziti edge quickstart
           --home /persistent
           --instance-id "$$ZITI_INSTANCE_ID"
           --ctrl-address "$$ZITI_ADVERTISE_ADDRESS"
@@ -153,7 +159,7 @@ services:
           - ziti-controller
 
   ziti-setup:
-    image: docker.io/openziti/quickstart:2.0.8@sha256:a73d81b46a526a46a677f9f3ee8c2a31c6672935357b08312e99adda94e02bd3
+    image: docker.io/openziti/ziti-controller:2.0.9@sha256:279db01cf8fdc252a9fbe1d91bf3bb9fde329c59ab2ab71792055beebb356969
     container_name: ziti-setup
     user: "2171:2171"
     security_opt:
@@ -191,19 +197,19 @@ services:
           echo "Controller management API is up! Logging in..."
           # 'ziti edge login' accepts the password only as -p (not from the environment or stdin);
           # this short-lived call is the one place it appears in process arguments after bootstrap.
-          if ! retry /var/openziti/ziti-bin/ziti edge login "$$MGMT" -u "$$ZITI_USER" -p "$$ZITI_PWD" -y; then
+          if ! retry ziti edge login "$$MGMT" -u "$$ZITI_USER" -p "$$ZITI_PWD" -y; then
             echo "ERROR: could not log in to the controller; default router policies were NOT created." >&2
             exit 1
           fi
 
-          if ! /var/openziti/ziti-bin/ziti edge list edge-router-policies "name = \"all-endpoints-all-routers\"" --csv | grep "all-endpoints-all-routers" >/dev/null; then
+          if ! ziti edge list edge-router-policies "name = \"all-endpoints-all-routers\"" --csv | grep "all-endpoints-all-routers" >/dev/null; then
             echo "Creating default edge router policy..."
-            retry /var/openziti/ziti-bin/ziti edge create edge-router-policy all-endpoints-all-routers --edge-router-roles '#all' --identity-roles '#all'
+            retry ziti edge create edge-router-policy all-endpoints-all-routers --edge-router-roles '#all' --identity-roles '#all'
           fi
 
-          if ! /var/openziti/ziti-bin/ziti edge list service-edge-router-policies "name = \"all-services-all-routers\"" --csv | grep "all-services-all-routers" >/dev/null; then
+          if ! ziti edge list service-edge-router-policies "name = \"all-services-all-routers\"" --csv | grep "all-services-all-routers" >/dev/null; then
             echo "Creating default service edge router policy..."
-            retry /var/openziti/ziti-bin/ziti edge create service-edge-router-policy all-services-all-routers --edge-router-roles '#all' --service-roles '#all'
+            retry ziti edge create service-edge-router-policy all-services-all-routers --edge-router-roles '#all' --service-roles '#all'
           fi
 
           echo "OpenZiti Controller and Router ready!"

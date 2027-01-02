@@ -68,3 +68,48 @@ jobs:
           python3 scripts/diagrams/build_diagrams.py
           python3 scripts/diagrams/build_why_openziti_diagrams.py
           git diff --exit-code -- assets/diagrams/
+
+  # Starts the stacks on Docker with new volumes, which also checks that the controller can write to them.
+  start:
+    name: Start ${{ matrix.stack }} on Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [sandbox, infrastructure]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start the sandbox
+        if: matrix.stack == 'sandbox'
+        run: |
+          make sandbox-up CONTAINER_ENGINE=docker
+          check() { curl -ksSf --retry 20 --retry-delay 2 --retry-all-errors -o /dev/null --resolve "$1:$2:127.0.0.1" "$3"; }
+          check menu.local 8080 http://menu.local:8080/
+          check app.local 8080 http://app.local:8080/
+          check zt.local 8443 https://zt.local:8443/zac/
+          timeout 120 sh -c 'until docker logs zt-app.local 2>&1 | grep -q "Bound OpenZiti service"; do sleep 2; done'
+
+      # Without the console and Cloudflare Tunnel, which need a real token.
+      - name: Start the infrastructure controller
+        if: matrix.stack == 'infrastructure'
+        env:
+          CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder-token
+        run: |
+          OPENZITI_ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          export OPENZITI_ADMIN_PASSWORD
+          docker compose -f infrastructure/docker-compose.cloudflare.yaml up -d ziti-controller ziti-setup
+          test "$(timeout 240 docker wait ziti-setup)" = 0
+          curl -ksSf -o /dev/null https://127.0.0.1:1280/edge/client/v1/version
+          # The management API must not be reachable on the public port.
+          test "$(curl -ks -o /dev/null -w '%{http_code}' https://127.0.0.1:1280/edge/management/v1/version)" = 404
+
+      - name: Show container logs
+        if: failure()
+        run: |
+          docker ps -a
+          for c in ziti-controller.local ziti-setup zt-app.local menu.local; do
+            echo "== $c"; docker logs --tail 40 "$c" 2>&1 || true
+          done

@@ -14,7 +14,7 @@ By default it records the pinned OpenZiti Admin Console (ZAC) build with the Acc
 Needs Docker or Podman, Node.js, ffmpeg, `curl` and `unzip`. The run takes about 4 minutes. Keep the machine awake: on macOS the script uses `caffeinate`, but if the machine sleeps anyway the recording stalls.
 
 ## What it does
-1. Starts a throwaway OpenZiti 2.0.8 controller and router (`zdemo-ctrl`) and an nginx serving the console (`zdemo-web`) on a `zdemo` network. The admin password is random for each run. It never touches a real controller.
+1. Starts a throwaway OpenZiti 2.0.9 controller and router (`zdemo-ctrl`) and an nginx serving the console (`zdemo-web`) on a `zdemo` network. The admin password is random for each run. It never touches a real controller.
 2. Runs `seed.sh` inside the controller to create a small company network, with two problems planted on purpose (see the script).
 3. Runs `record.js`, which logs in and works through the canvas and wizard in Playwright at 1440×900 with a visible cursor. It saves each caption's time to `captions.json`.
 4. Runs `make-video.js`, which renders every caption as a 1440×84 image and stacks that track under the recording to make the 1440×984 MP4.

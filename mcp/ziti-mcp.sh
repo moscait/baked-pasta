@@ -182,7 +182,8 @@ in_controller() {
   { cat <<'EOS'
 set -euo pipefail
 umask 077
-Z=/var/openziti/ziti-bin/ziti
+# Hosts deployed before OpenZiti 2.0.9 run the quickstart image, which keeps ziti outside the PATH.
+Z="$(command -v ziti || echo /var/openziti/ziti-bin/ziti)"
 HOME="$(mktemp -d)"; export HOME ZITI_CONFIG_DIR="$HOME"
 trap 'rm -rf "$HOME"' EXIT
 # Deployed hosts serve the management API on its own internal port; the sandbox uses 1280 for both.
