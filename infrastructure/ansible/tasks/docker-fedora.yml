@@ -13,20 +13,13 @@
     name: epel-release
     state: present
 
-- name: Install Podman, Podman Compose, and Docker CLI wrapper (Fedora / Enterprise Linux)
+- name: Install Podman and Podman Compose (Fedora / Enterprise Linux)
   ansible.builtin.dnf:
     name:
       - podman
       - podman-compose
-      - podman-docker
     state: present
     enablerepo: "{{ ('ol' ~ ansible_facts['distribution_major_version'] ~ '_developer_EPEL') if ansible_facts['distribution'] == 'OracleLinux' else omit }}"
-
-- name: Start and enable Podman socket (provides Docker API /var/run/docker.sock)
-  ansible.builtin.systemd:
-    name: podman.socket
-    state: started
-    enabled: yes
 
 - name: Configure SELinux container boolean if SELinux is enforcing
   when: ansible_facts['selinux'] is defined and ansible_facts['selinux']['status'] == 'enabled'

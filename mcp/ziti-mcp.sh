@@ -154,9 +154,13 @@ fi
 # --- On this machine ---
 # Desktop AI clients start commands with a minimal PATH.
 PATH="$PATH:/usr/local/bin:/opt/homebrew/bin:/opt/podman/bin"
+# A "docker" command that is really Podman (the podman-docker package) counts as podman.
 ENGINE="${CONTAINER_ENGINE:-}"
 if [ -z "$ENGINE" ]; then
-  if command -v docker >/dev/null 2>&1; then ENGINE=docker; else ENGINE=podman; fi
+  case "$(docker --version 2>/dev/null || true)" in
+    ""|*[Pp]odman*) ENGINE=podman ;;
+    *) ENGINE=docker ;;
+  esac
 fi
 command -v "$ENGINE" >/dev/null 2>&1 || die "neither docker nor podman was found."
 

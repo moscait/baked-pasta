@@ -25,7 +25,7 @@ problems go through the private process in [SECURITY.md](SECURITY.md), never a p
 
 ## Development setup
 
-You need Docker (or Podman), GNU Make, `curl` and `unzip`. For the demo apps you need Java 25
+Set up your system as described in [REQUIREMENTS.md](REQUIREMENTS.md). For the demo apps you need Java 25
 (`app/`) and Java 21 or later (`zt-app/`); the Maven wrapper downloads Maven itself.
 
 ```bash

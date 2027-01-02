@@ -1,0 +1,40 @@
+---
+# Sets container_engine (podman or docker) and compose_command for every later task, so that one
+# engine handles the whole stack. An engine that already holds this deployment wins, because the
+# controller's data lives in that engine's volume. Otherwise: Podman on RedHat, Docker on Debian.
+- name: Find the container engine and compose command
+  ansible.builtin.shell: |
+    default={{ 'podman' if ansible_facts['os_family'] == 'RedHat' else 'docker' }}
+    other={{ 'docker' if ansible_facts['os_family'] == 'RedHat' else 'podman' }}
+
+    # A "docker" command that is really Podman (the podman-docker package) is not Docker.
+    usable() {
+      command -v "$1" >/dev/null 2>&1 || return 1
+      [ "$1" = podman ] && return 0
+      case "$(docker --version 2>/dev/null)" in *[Pp]odman*) return 1 ;; esac
+    }
+
+    engine=
+    for object in "container inspect ziti-controller.local" "volume inspect openziti_ziti-pki-data"; do
+      for candidate in "$default" "$other"; do
+        if [ -z "$engine" ] && usable "$candidate" && "$candidate" $object >/dev/null 2>&1; then
+          engine="$candidate"
+        fi
+      done
+    done
+    engine="${engine:-$default}"
+
+    if [ "$engine" = podman ]; then
+      if command -v podman-compose >/dev/null 2>&1; then compose=podman-compose; else compose="podman compose"; fi
+    else
+      if docker compose version >/dev/null 2>&1; then compose="docker compose"; else compose=docker-compose; fi
+    fi
+    echo "$engine"
+    echo "$compose"
+  register: container_engine_result
+  changed_when: false
+
+- name: Use {{ container_engine_result.stdout_lines[0] }} for the whole stack
+  ansible.builtin.set_fact:
+    container_engine: "{{ container_engine_result.stdout_lines[0] }}"
+    compose_command: "{{ container_engine_result.stdout_lines[1] }}"

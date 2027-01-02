@@ -15,8 +15,8 @@ mcp/Dockerfile download it and verify the SHA-256 checksums below.
 OpenZiti Admin Console (ZAC)
   Source:    https://github.com/openziti/ziti-console
   menu/zac/ (local sandbox):
-             4.8.0, release app-ziti-console-v4.8.0, unmodified ziti-console.zip,
-             sha256 359f65466ffea40fd1ec58a502323b5e045d266d586ff14c099f01d3fd681a72
+             4.9.1, release app-ziti-console-v4.9.1, unmodified ziti-console.zip,
+             sha256 1d1c662fec84541443d32264f49ff73b9c825e448c6ed0b7ad117616fe3be483
   infrastructure/console/ (routable deployment):
              MODIFIED build of 4.8.1 from https://github.com/moscait/ziti-console
              (branch main, commit 35f72f9), which adds

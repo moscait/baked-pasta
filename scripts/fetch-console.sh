@@ -55,10 +55,10 @@ REL_DEST="${DEST#"$ROOT"/}"
 # Pinned downloads. URL and SHA-256 must change together.
 case "$CONSOLE:$TARGET" in
     zac:sandbox)
-        # Unmodified upstream release: app-ziti-console-v4.8.0, ziti-console.zip
-        URL="https://github.com/openziti/ziti-console/releases/download/app-ziti-console-v4.8.0/ziti-console.zip"
-        SHA256="359f65466ffea40fd1ec58a502323b5e045d266d586ff14c099f01d3fd681a72"
-        LABEL="OpenZiti Admin Console 4.8.0"
+        # Unmodified upstream release: app-ziti-console-v4.9.1, ziti-console.zip
+        URL="https://github.com/openziti/ziti-console/releases/download/app-ziti-console-v4.9.1/ziti-console.zip"
+        SHA256="1d1c662fec84541443d32264f49ff73b9c825e448c6ed0b7ad117616fe3be483"
+        LABEL="OpenZiti Admin Console 4.9.1"
         ;;
     zac:infrastructure|zac:demo)
         # Build of https://github.com/moscait/ziti-console (main @ 35f72f9, ZAC 4.8.1) that adds

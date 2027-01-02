@@ -25,6 +25,9 @@
       when: ansible_facts['os_family'] == 'RedHat'
       ansible.builtin.include_tasks: tasks/firewall-fedora.yml
 
+    - name: Section - Container Engine Selection
+      ansible.builtin.include_tasks: tasks/container-engine.yml
+
     - name: Section - Application & Cloudflare Tunnel Deployment
       ansible.builtin.include_tasks: tasks/deploy-stack.yml
 

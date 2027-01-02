@@ -14,12 +14,27 @@ APPS     := $(patsubst %/,%,$(APP_DIRS))
 # Example: make maven-build MVN_FLAGS="" (to run tests)
 MVN_FLAGS ?= -DskipTests
 
-# Container engine: docker if it is installed, otherwise podman. make does not see shell aliases
-# (such as docker=podman), so this looks for the real command.
+# Container engine: docker if it is installed, otherwise podman. A "docker" command that is really
+# Podman (the podman-docker package) counts as podman. make does not see shell aliases.
 # Example: make sandbox-up CONTAINER_ENGINE=podman
-CONTAINER_ENGINE ?= $(shell if ! command -v docker >/dev/null 2>&1 && command -v podman >/dev/null 2>&1; then echo podman; else echo docker; fi)
+ifeq ($(origin CONTAINER_ENGINE),undefined)
+CONTAINER_ENGINE := $(shell if command -v podman >/dev/null 2>&1 && { ! command -v docker >/dev/null 2>&1 || docker --version 2>/dev/null | grep -qi podman; }; then echo podman; else echo docker; fi)
+endif
 # "podman compose" hands over to docker-compose or podman-compose, one of which must be installed.
 COMPOSE ?= $(CONTAINER_ENGINE) compose
+# Keep Podman from copying this computer's /etc/hosts into the containers (see the file for why).
+# Docker ignores this variable.
+CONTAINERS_CONF_OVERRIDE ?= $(CURDIR)/scripts/podman/containers.conf
+export CONTAINERS_CONF_OVERRIDE
+
+# Stop with a clear message when the container engine is missing.
+.PHONY: check-engine
+check-engine:
+	@command -v '$(CONTAINER_ENGINE)' >/dev/null 2>&1 || { \
+		echo "Error: '$(CONTAINER_ENGINE)' was not found. Install Docker or Podman first (see Requirements in README.md)." >&2; \
+		echo "       On Fedora: sudo dnf install podman podman-compose" >&2; \
+		exit 1; \
+	}
 
 # Docker registry/namespace prefix (optional, e.g. "myregistry.io/origname/")
 DOCKER_REGISTRY ?=
@@ -54,7 +69,7 @@ maven-build-$(1):
 	fi
 
 .PHONY: docker-build-$(1)
-docker-build-$(1): maven-build-$(1)
+docker-build-$(1): check-engine maven-build-$(1)
 	@echo "==> Building Docker image for $(1)..."
 	@if [ -f $(1)/Dockerfile ]; then \
 		$$(CONTAINER_ENGINE) build -t $$(DOCKER_REGISTRY)$(1):$$(DOCKER_TAG) $(1); \
@@ -84,11 +99,19 @@ $(foreach app,$(APPS),$(eval $(call APP_RULES,$(app))))
 # Example: make sandbox-up MCP=1
 MCP ?=
 
-# Generate a local .env (mode 600) with a random sandbox admin password on first run.
-.env:
-	@echo "==> Generating .env with a random OpenZiti sandbox admin password..."
-	@umask 077 && printf 'OPENZITI_ADMIN_PASSWORD=%s\n' "$$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 24)" > .env
-	@echo "    Admin password stored in .env (user: admin)."
+# Put a random sandbox admin password in .env (mode 600) if it has none, or an empty one.
+# Other settings in .env are kept.
+.PHONY: sandbox-env
+sandbox-env:
+	@if ! grep -q '^OPENZITI_ADMIN_PASSWORD=.' .env 2>/dev/null; then \
+		echo "==> Generating a random OpenZiti sandbox admin password in .env..."; \
+		umask 077; \
+		pw="$$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)"; \
+		if [ "$${#pw}" -ne 24 ]; then echo "Error: could not generate a password." >&2; exit 1; fi; \
+		kept="$$(grep -v '^OPENZITI_ADMIN_PASSWORD=$$' .env 2>/dev/null)"; \
+		printf '%s\n' $${kept:+"$$kept"} "OPENZITI_ADMIN_PASSWORD=$$pw" > .env.tmp && mv .env.tmp .env || exit 1; \
+		echo "    Admin password stored in .env (user: admin)."; \
+	fi
 
 # Admin console for both configurations:
 #   zac        OpenZiti Admin Console (default, static SPA)
@@ -123,7 +146,7 @@ else
 	@$(CONSOLE_ENV) ./scripts/fetch-console.sh sandbox $(if $(FORCE),--force,)
 endif
 
-sandbox-up: .env sandbox-console
+sandbox-up: check-engine sandbox-env sandbox-console
 	@echo "==> Starting local developer sandbox (ports bound to 127.0.0.1, console: $(CONSOLE))..."
 ifeq ($(CONSOLE),bpc-vaadin)
 	@BAKED_PASTA_CONSOLE=bpc-vaadin $(if $(BPC_DIR),BPC_VAADIN_IMAGE=baked-pasta-console-vaadin:local,) $(COMPOSE) --profile vaadin up -d
@@ -147,30 +170,34 @@ admin-password:
 	echo "User:     admin"; \
 	echo "Password: $$pw"
 
-sandbox-down:
+# The Vaadin console is optional. Include its profile only if its container exists, because
+# podman-compose prints an error for each container it can't find.
+VAADIN_PROFILE = $(if $(shell $(CONTAINER_ENGINE) container inspect console-vaadin.local >/dev/null 2>&1 && echo yes),--profile vaadin,)
+
+sandbox-down: check-engine
 	@echo "==> Stopping local developer sandbox..."
 	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh stop
-	@$(COMPOSE) --profile vaadin down
+	@$(COMPOSE) $(VAADIN_PROFILE) down
 
 # Delete the sandbox with its data: controller database, certificates, identities, MCP server.
 # Keeps .env, downloaded images and the console. YES=1 skips the prompt.
-sandbox-teardown:
+sandbox-teardown: check-engine
 	@if [ -z "$(filter 1 yes true,$(YES))" ]; then \
 		printf "This deletes the sandbox's OpenZiti network, including every enrolled identity. Continue? [y/N] "; \
 		read -r answer; case "$$answer" in y|Y|yes) ;; *) echo "Cancelled."; exit 1 ;; esac; \
 	fi
 	@CONTAINER_ENGINE='$(CONTAINER_ENGINE)' ./mcp/ziti-mcp.sh remove
-	@$(COMPOSE) --profile vaadin down -v
+	@$(COMPOSE) $(VAADIN_PROFILE) down -v
 	@echo "✔ The sandbox and its data were deleted."
 	@echo "  If you enrolled this computer: OpenZiti Desktop Edge still has the old zt-host-client"
 	@echo "  identity, which no longer works. This script can't remove it, so"
 	@echo "  select it in the app and click the minus button. After the next 'make sandbox-up',"
 	@echo "  download a new token from http://menu.local:8080 and add it."
 
-sandbox-logs:
+sandbox-logs: check-engine
 	@$(COMPOSE) logs -f
 
-sandbox-status:
+sandbox-status: check-engine
 	@$(COMPOSE) ps
 
 # ==============================================================================
@@ -239,7 +266,7 @@ ziti-teardown:
 
 # The manual stack always serves the console through Cloudflare. For ACCESS=ziti or both, deploy
 # with deploy-ziti.sh (make ziti-deploy / ziti-ssh), which also creates the OpenZiti service.
-ziti-up:
+ziti-up: check-engine
 	@if [ "$(ACCESS)" != cloudflare ]; then echo "make ziti-up supports only ACCESS=cloudflare; use make ziti-deploy or ziti-ssh for ACCESS=$(ACCESS)." && exit 1; fi
 	@echo "==> Starting OpenZiti Infrastructure stack (console: $(CONSOLE))..."
 ifeq ($(CONSOLE),bpc-vaadin)
@@ -248,14 +275,14 @@ else
 	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml up -d
 endif
 
-ziti-down:
+ziti-down: check-engine
 	@echo "==> Stopping OpenZiti Infrastructure stack..."
 	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml --profile vaadin down
 
-ziti-logs:
+ziti-logs: check-engine
 	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml logs -f
 
-ziti-status:
+ziti-status: check-engine
 	@$(COMPOSE) -f infrastructure/docker-compose.cloudflare.yaml ps
 
 # ==============================================================================

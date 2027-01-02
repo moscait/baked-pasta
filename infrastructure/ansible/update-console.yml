@@ -31,6 +31,9 @@
         msg: "No deployment found in {{ ziti_install_dir }}. Run deploy-ziti.sh without --update-console first."
       when: not compose_file.stat.exists
 
+    - name: Select the container engine
+      ansible.builtin.include_tasks: tasks/container-engine.yml
+
     - name: Read the owner of the install directory
       ansible.builtin.stat:
         path: "{{ ziti_install_dir }}"
@@ -110,7 +113,7 @@
     - name: Pull Vaadin console image
       when: console_type == 'bpc-vaadin'
       ansible.builtin.command:
-        cmd: "{{ 'podman' if (ansible_facts['os_family'] == 'RedHat') else 'docker' }} pull {{ bpc_vaadin_image }}"
+        cmd: "{{ container_engine }} pull {{ bpc_vaadin_image }}"
       register: pull_res
       until: pull_res is success
       retries: 3
@@ -126,7 +129,7 @@
     - name: Remove Vaadin console container when switching to a static console
       when: console_type != 'bpc-vaadin'
       ansible.builtin.shell: |
-        if command -v podman >/dev/null 2>&1; then podman rm -f openziti-console-vaadin 2>/dev/null || true; else docker rm -f openziti-console-vaadin 2>/dev/null || true; fi
+        {{ container_engine }} rm -f openziti-console-vaadin 2>/dev/null || true
       changed_when: true
 
     - name: Recreate console container(s)
@@ -135,15 +138,7 @@
         if [ "{{ console_type }}" = "bpc-vaadin" ]; then
           SERVICES="console-vaadin console"
         fi
-        if command -v podman-compose >/dev/null 2>&1; then
-          podman-compose -f docker-compose.yaml up -d --no-deps --force-recreate $SERVICES
-        elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
-          docker compose up -d --no-deps --force-recreate $SERVICES
-        elif command -v podman >/dev/null 2>&1; then
-          podman compose -f docker-compose.yaml up -d --no-deps --force-recreate $SERVICES
-        else
-          docker-compose up -d --no-deps --force-recreate $SERVICES
-        fi
+        {{ compose_command }} -f docker-compose.yaml up -d --no-deps --force-recreate $SERVICES
       args:
         chdir: "{{ ziti_install_dir }}"
       changed_when: true
