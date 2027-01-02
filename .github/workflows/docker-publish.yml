@@ -20,6 +20,8 @@ on:
     paths:
       - 'app/**'
       - 'zt-app/**'
+      - 'python-hello-world/**'
+      - 'zt-python-hello-world/**'
       - '.github/workflows/docker-publish.yml'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
@@ -48,6 +50,10 @@ jobs:
       app-linux-arm64: ${{ steps.digest.outputs.app-linux-arm64 }}
       zt-app-linux-amd64: ${{ steps.digest.outputs.zt-app-linux-amd64 }}
       zt-app-linux-arm64: ${{ steps.digest.outputs.zt-app-linux-arm64 }}
+      python-hello-world-linux-amd64: ${{ steps.digest.outputs.python-hello-world-linux-amd64 }}
+      python-hello-world-linux-arm64: ${{ steps.digest.outputs.python-hello-world-linux-arm64 }}
+      zt-python-hello-world-linux-amd64: ${{ steps.digest.outputs.zt-python-hello-world-linux-amd64 }}
+      zt-python-hello-world-linux-arm64: ${{ steps.digest.outputs.zt-python-hello-world-linux-arm64 }}
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +62,10 @@ jobs:
             image: baked-pasta-demo-app
           - name: zt-app
             image: baked-pasta-demo-zt-app
+          - name: python-hello-world
+            image: baked-pasta-demo-python-hello-world
+          - name: zt-python-hello-world
+            image: baked-pasta-demo-zt-python-hello-world
         platform:
           - name: linux/amd64
             runner: ubuntu-24.04
@@ -118,6 +128,10 @@ jobs:
             image: baked-pasta-demo-app
           - name: zt-app
             image: baked-pasta-demo-zt-app
+          - name: python-hello-world
+            image: baked-pasta-demo-python-hello-world
+          - name: zt-python-hello-world
+            image: baked-pasta-demo-zt-python-hello-world
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.app.image }}
     steps:

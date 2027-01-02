@@ -1,6 +1,13 @@
 # Maven build output
 **/target/
 
+# Python build, test and virtual environment output
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/venv/
+
 # IDE and project files
 .idea/
 .vscode/
@@ -52,6 +59,7 @@ repomix-output*
 *.jwt
 *-identity.json
 zt-app/HelloZiti-host.json
+zt-python-hello-world/HelloZiti-host.json
 .deploy-secrets
 # PEM keys/certs (OCI API keys are .pem), keystores and SSH keys
 *.pem

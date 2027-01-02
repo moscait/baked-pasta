@@ -268,6 +268,8 @@ It's read-only unless you add `WRITE=1`, has its own OpenZiti identity, and open
 │   └── templates/                # Jinja2 compose template (secrets come from .env at runtime)
 ├── app/                          # Standard Spring Boot demo application (HTTP)
 ├── zt-app/                       # Secure demo application embedded with OpenZiti Java SDK
+├── python-hello-world/           # Standard Python (Flask + Waitress) hello-world app (HTTP)
+├── zt-python-hello-world/        # Identical Python app bound to OpenZiti via ziti-sdk-py
 ├── mcp/                          # Optional OpenZiti MCP server for AI clients (either configuration)
 ├── menu/                         # Configuration 1: Local sandbox developer portal & UI (zac/ fetched)
 ├── assets/logo/                  # Logo, wordmark and GitHub social preview (built by scripts/logo/)
@@ -278,6 +280,7 @@ It's read-only unless you add `WRITE=1`, has its own OpenZiti identity, and open
 ├── docs/DECISIONS.md             # Why things are built this way, and when to revisit each decision
 ├── REQUIREMENTS.md               # What to install on Windows, WSL, macOS and Linux
 ├── docker-compose.yaml           # Configuration 1: Local sandbox compose definition
+├── docker-compose.python.yaml    # Optional sandbox overlay adding the Python hello-world pair
 ├── deploy-ziti.sh                # Workstation CLI for streaming infrastructure deployments over SSH
 ├── Makefile                      # Convenient shortcuts for building, running, and deploying
 ├── LICENSE                       # Apache License 2.0
